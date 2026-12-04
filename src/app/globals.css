@@ -304,3 +304,39 @@ img, svg { display: block; }
 .route-loading, .not-found-page { display: grid; min-height: 100vh; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 35%, rgba(0,99,151,.12), transparent 45%), #020b18; }
 .route-loading { grid-auto-flow: column; align-content: center; gap: 10px; color: #90aabd; font-size: 11px; }.route-loading svg { color: var(--cyan); animation: pulse 1.7s ease-in-out infinite; }
 .not-found-card { width: min(450px,100%); padding: 28px; border: 1px solid rgba(148,185,211,.17); border-radius: 15px; background: #081a2b; box-shadow: 0 20px 70px rgba(0,0,0,.3); }.not-found-card > span { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgba(0,229,255,.23); border-radius: 11px; background: rgba(0,229,255,.05); color: var(--cyan); }.not-found-card > span.error-icon { border-color: rgba(255,92,128,.25); color: #ff9bb0; background: rgba(255,92,128,.05); }.not-found-card .eyebrow { margin-top: 18px; }.not-found-card h1 { margin: 7px 0 0; color: #eef7fb; font-size: 24px; letter-spacing: -.04em; line-height: 1.25; }.not-found-card > p:not(.eyebrow) { margin: 9px 0 17px; color: #8ca4b6; font-size: 10px; line-height: 1.7; }.not-found-card .button { font-size: 9px; }
+
+
+/* ===== Round 1 review overrides (append at end of file) ===== */
+
+/* Header: brighter, bolder brand and nav */
+.event-mark-symbol { border-color: #36f5e8; box-shadow: 0 0 26px rgba(0,229,255,.28), inset 0 0 14px rgba(0,229,255,.14); }
+.event-mark-type strong { color: #ffffff; font-size: 12px; font-weight: 800; }
+.event-mark-type small { color: #d6ebf6; font-size: 9px; font-weight: 700; }
+.public-nav a { color: #ffffff; font-size: 12px; font-weight: 700; }
+.public-nav a:hover { color: #36f5e8; }
+.public-actions .button-ghost { color: #ffffff; font-weight: 700; }
+
+/* Hero: year more visible */
+.hero-year { background: linear-gradient(180deg, #ffffff 0%, #36f5e8 50%, #00e5ff 100%); background-clip: text; -webkit-background-clip: text; filter: drop-shadow(0 0 14px rgba(0,229,255,.45)); }
+.year-spark { color: #ffffff; }
+
+/* Hero: organiser details moved into hero */
+.hero-organisers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(138,182,211,.18); }
+.hero-organisers > span { color: #8fb0c4; font-size: 9px; font-weight: 750; letter-spacing: .15em; }
+.hero-organisers > strong { color: #f4faff; font-size: 11px; font-weight: 700; }
+.hero-organisers > i { width: 1px; height: 16px; background: rgba(145,184,208,.3); }
+.hero-organisers .mitel-wordmark { color: #ffffff; font-family: var(--font-display); font-size: 22px; font-weight: 800; letter-spacing: -.05em; }
+
+/* Participant portal CTA now sits right under the hero */
+.final-cta-section { padding: 36px 0; }
+
+/* About: single column, prominent organiser */
+.overview-layout { grid-template-columns: 1fr; max-width: 760px; }
+.overview-organisers { padding: 16px 0 16px 18px; border-left: 3px solid var(--cyan); }
+.overview-organisers h3 { color: #ffffff; font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+.overview-organisers > p:last-of-type { color: #d6ebf6; font-size: 13px; font-weight: 600; }
+
+/* Contact: aligned cards */
+.coordinators-heading { align-items: flex-end; }
+.coordinator-grid { align-items: stretch; }
+.coordinator-card { height: 100%; }

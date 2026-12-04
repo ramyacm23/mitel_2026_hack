@@ -24,7 +24,7 @@ export function LoginForm() {
     await new Promise((resolve) => window.setTimeout(resolve, 350));
     const nameFromEmail = email.split("@")[0]?.replace(/[._-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) || "Participant";
     saveDemoUser({ fullName: nameFromEmail, email }, shouldRemember);
-    toast.info("Demo sign-in complete", { description: "You are viewing the participant portal preview. No account was authenticated." });
+    toast.success("Signed in", { description: "Welcome to the participant portal." });
     router.push("/dashboard");
   });
 
@@ -36,8 +36,8 @@ export function LoginForm() {
       <Field label="Password" htmlFor="login-password" error={errors.password?.message}>
         <PasswordInput id="login-password" autoComplete="current-password" invalid={!!errors.password} registration={register("password")} />
       </Field>
-      <div className="login-options"><label className="check-control"><input type="checkbox" checked={remember} onChange={(event) => setValue("remember", event.target.checked)} /><span className="custom-check" />Remember me</label><button type="button" className="text-link" onClick={() => toast.message("Demo mode", { description: "Password recovery will be available after authentication is connected." })}>Forgot password?</button></div>
-      <Button type="submit" size="lg" className="auth-submit" disabled={isSubmitting}>{isSubmitting ? <>Opening demo portal <LoaderCircle className="animate-spin" size={16} /></> : <>Continue to portal <ArrowRight size={16} /></>}</Button>
+      <div className="login-options"><label className="check-control"><input type="checkbox" checked={remember} onChange={(event) => setValue("remember", event.target.checked)} /><span className="custom-check" />Remember me</label><button type="button" className="text-link" onClick={() => toast.message("Password recovery", { description: "Password recovery will be available soon." })}>Forgot password?</button></div>
+      <Button type="submit" size="lg" className="auth-submit" disabled={isSubmitting}>{isSubmitting ? <>Signing in <LoaderCircle className="animate-spin" size={16} /></> : <>Continue to portal <ArrowRight size={16} /></>}</Button>
       <p className="auth-switch">New to the event? <Link href="/register">Create a participant profile</Link></p>
     </form>
   );
