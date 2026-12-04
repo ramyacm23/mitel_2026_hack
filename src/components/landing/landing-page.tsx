@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, ExternalLink, Cpu, HeartPulse, Layers3, UsersRound } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Cpu, HeartPulse, Layers3, UsersRound } from "lucide-react";
 import { PublicLayout } from "@/components/layout/public-layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,15 +27,16 @@ export function LandingPage() {
           <div className="hero-copy">
             <div className="hero-orgline"><span className="hero-org-dot" /> School of Electronics Engineering, VIT Chennai</div>
             <Badge tone="cyan" className="hero-badge"><span className="pulse-indicator" /> 24-HOUR HACKATHON</Badge>
-            <h1><span>HEALTH</span><span>TECH-A-THON</span><span className="hero-year">2026<span className="year-spark">✳</span></span></h1>
-            <p className="hero-tagline">Connecting Devices <span>│</span> Empowering Healthcare</p>
+            <h1><span>HEALTH</span><span>TECH-A-THON</span><span className="hero-year">2026</span></h1>
             <p className="hero-description">A 24-hour innovation challenge at VIT Chennai, where engineering disciplines meet healthcare needs.</p>
             <div className="hero-actions">
               <Button asChild size="lg"><Link href="/register">Register / Login <ArrowUpRight size={17} /></Link></Button>
               <Button asChild size="lg" variant="outline"><Link href="/dashboard/problems">Explore problem statements <ArrowRight size={16} /></Link></Button>
             </div>
             <div className="hero-organisers">
-              <span>ORGANISED BY</span><strong>{siteConfig.organiser}</strong><i />{siteConfig.partners.map((partner) => <strong key={partner}>{partner}</strong>)}<i /><span>SPONSORED BY</span><strong className="mitel-wordmark">Mitel</strong>
+              <div className="hero-org-row"><span>ORGANISED BY</span><strong>{siteConfig.organiser}</strong></div>
+              {siteConfig.partners.map((p) => <div className="hero-org-row" key={p}><strong>{p}</strong></div>)}
+              <div className="hero-org-row"><span>SPONSORED BY</span><strong className="mitel-wordmark">Mitel</strong></div>
             </div>
             <a href="#domains" className="hero-scroll"><span>SCROLL TO EXPLORE</span><ArrowDownRight size={16} /></a>
           </div>
@@ -56,16 +57,16 @@ export function LandingPage() {
       <section className="section-block overview-section" id="about">
         <div className="site-container overview-layout">
           <Reveal className="overview-copy"><SectionHeading eyebrow="ABOUT THE EVENT" title={<>Where device thinking<br /><em>meets better care.</em></>} description="Health Tech-A-Thon 2026 brings engineering disciplines together for a focused 24-hour hackathon around connected healthcare. Explore a healthcare need, collaborate across perspectives and shape an idea into a prototype." />
-            <div className="overview-organisers"><p className="meta-kicker">ORGANISED BY</p><h3>{siteConfig.organiser}</h3><p>{siteConfig.institution}</p><div className="overview-partners">{siteConfig.partners.map((partner) => <Badge tone="muted" key={partner}>{partner}</Badge>)}</div></div>
-            <div className="overview-sponsor"><span className="sponsor-rule" /> <span>SPONSORED BY</span> <strong>Mitel</strong></div>
+            <p className="overview-note">Participants choose a problem statement from the five domains, spend 24 hours turning an idea into a prototype, and submit it as a presentation through the participant portal.</p>
+            <div className="overview-stats"><div><strong>24</strong><span>HOURS</span></div><div><strong>5</strong><span>DOMAINS</span></div><div><strong>14–15</strong><span>DEC 2026</span></div></div>
           </Reveal>
         </div>
       </section>
 
-      <section className="participate-section">
+      <section className="participate-section" id="participate">
         <div className="site-container participate-layout">
           <Reveal><SectionHeading eyebrow="WHY PARTICIPATE" title={<>Bring your discipline.<br /><em>Build something useful.</em></>} description="Healthcare challenges benefit from many kinds of engineering. Bring your perspective and collaborate across disciplines." /></Reveal>
-          <div className="participation-list">{participationNotes.map((item, index) => { const Icon = item.icon; return <Reveal key={item.number} delay={index * 0.08}><article className="participation-item"><span className="participation-number">{item.number}</span><span className="participation-icon"><Icon size={21} /></span><div><h3>{item.title}</h3><p>{item.body}</p></div><ExternalLink size={15} className="participation-arrow" /></article></Reveal>; })}</div>
+          <div className="participation-list">{participationNotes.map((item, index) => { const Icon = item.icon; return <Reveal key={item.number} delay={index * 0.08}><article className="participation-item"><span className="participation-number">{item.number}</span><span className="participation-icon"><Icon size={21} /></span><div><h3>{item.title}</h3><p>{item.body}</p></div></article></Reveal>; })}</div>
         </div>
       </section>
 
@@ -76,12 +77,12 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="section-block coordinators-section">
+      <section className="section-block coordinators-section" id="contact">
         <div className="site-container">
-          <Reveal><div className="coordinators-heading"><SectionHeading eyebrow="PEOPLE BEHIND THE EVENT" title={<>Connect with the<br /><em>coordinators.</em></>} description="Reach out to the student coordinators listed on the event poster. Faculty coordinator contact details are not listed here." /><span className="coordinator-note">VIT CHENNAI <i /> SENSE</span></div></Reveal>
+          <Reveal><div className="coordinators-heading"><SectionHeading eyebrow="PEOPLE BEHIND THE EVENT" title={<>Connect with the<br /><em>coordinators.</em></>} description="Have a question? Reach out to our student coordinators." /></div></Reveal>
           <div className="coordinator-grid">
-            <Reveal><div className="coordinator-card student-coordinators"><div className="coordinator-card-head"><span className="coordinator-icon"><UsersRound size={19} /></span><div><span className="meta-kicker">STUDENT COORDINATORS</span><h3>Student team</h3></div></div><a href="tel:+916374069411"><span>01</span><strong>Isai Sundaramoorthy</strong><small>+91 63740 69411</small><ArrowUpRight size={15} /></a><a href="tel:+919840884753"><span>02</span><strong>S R Nandha Kishore</strong><small>+91 98408 84753</small><ArrowUpRight size={15} /></a></div></Reveal>
-            <Reveal delay={0.1}><div className="coordinator-card faculty-coordinators"><div className="coordinator-card-head"><span className="coordinator-icon faculty"><HeartPulse size={19} /></span><div><span className="meta-kicker">FACULTY COORDINATORS</span><h3>School of Electronics Engineering</h3></div></div><div className="faculty-name"><strong>Dr. Annis Fathima A</strong><Badge tone="cyan">SENSE</Badge></div><div className="faculty-name"><strong>Dr. Muthulakshmi S</strong><Badge tone="cyan">SENSE</Badge></div><p className="faculty-contact-note">Contact details to be announced</p></div></Reveal>
+            <Reveal><div className="coordinator-card student-coordinators"><div className="coordinator-card-head"><span className="coordinator-icon"><UsersRound size={19} /></span><div><span className="meta-kicker">STUDENT COORDINATORS</span></div></div><a href="tel:+916374069411"><span>01</span><strong>Isai Sundaramoorthy</strong><small>+91 63740 69411</small></a><a href="tel:+919840884753"><span>02</span><strong>S R Nandha Kishore</strong><small>+91 98408 84753</small><ArrowUpRight size={15} /></a></div></Reveal>
+            <Reveal delay={0.1}><div className="coordinator-card faculty-coordinators"><div className="coordinator-card-head"><span className="coordinator-icon faculty"><HeartPulse size={19} /></span><div><span className="meta-kicker">FACULTY COORDINATORS</span></div></div><div className="faculty-name"><span>01</span><strong>Dr. Annis Fathima A</strong><Badge tone="cyan">SENSE</Badge></div><div className="faculty-name"><span>02</span><strong>Dr. Muthulakshmi S</strong><Badge tone="cyan">SENSE</Badge></div></div></Reveal>
           </div>
         </div>
       </section>

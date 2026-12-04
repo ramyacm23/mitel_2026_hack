@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 const publicLinks = [
   { label: "Domains", href: "/#domains" },
   { label: "About", href: "/#about" },
+  { label: "Why Participate", href: "/#participate" },
   { label: "Timeline", href: "/#timeline" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export function EventMark({ compact = false }: { compact?: boolean }) {
