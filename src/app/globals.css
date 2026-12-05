@@ -471,3 +471,69 @@ html { scroll-padding-top: 90px; }
 .admin-table th { color: var(--tertiary); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
 .admin-table input { width: 80px; height: 34px; }
 .admin-table a { color: var(--cyan); }
+
+
+/* ===== Dashboard sizing ===== */
+.dashboard-app { --dz: 1.2; --dmin: 11px; }
+@media (max-width: 640px) { .dashboard-app { --dz: 1.1; --dmin: 10.5px; } }
+
+.dashboard-app {
+  .dashboard-domain-grid .domain-signal, .about-coordinator-card > p .badge, .submission-team-card > .badge { font-size: max(var(--dmin), calc(6px * var(--dz))); }
+  .highlight-card .meta-kicker, .dashboard-demo-banner a, .dashboard-footer, .stat-card-top, .dashboard-section-heading .subtle-link, .domain-filter, .problem-card-bottom > span, .dashboard-brand .event-mark-type small, .dashboard-sidebar-date span, .welcome-chip small, .profile-state, .announcement-top .badge, .pinned-label, .about-facts small, .about-objectives-card .badge, .problem-filter-heading, .domain-filter span, .problem-card-top .badge, .problem-domain-label, .submission-state-badge { font-size: max(var(--dmin), calc(7px * var(--dz))); }
+  .dashboard-demo-banner, .dashboard-stat > p, .quick-link-card p, .submission-status-card p, .dashboard-domain-grid .domain-card > p, .problem-results-heading, .submission-team-card p, .meta-kicker, .dashboard-event-badge strong, .dashboard-nav-label, .dashboard-sidebar-help small, .dashboard-breadcrumb, .account-dropdown-head small, .dashboard-footer-note, .large-status-badge, .subtle-link, .icon-link, .announcement-footer, .announcement-card-compact > p, .submission-status-card .button, .dashboard-timeline-card .timeline-content > p:last-child, .about-info-card > p, .about-coordinator-card > a span, .about-coordinator-card > small, .problem-card-bottom .button, .problem-aside-note, .submission-deadline-note small, .submission-form-fineprint, .submission-current-status > p, .submission-status-detail span, .submission-status-detail strong, .submission-tips-card > p { font-size: max(var(--dmin), calc(8px * var(--dz))); }
+  .announcement-card > p, .dashboard-domain-grid .domain-card h3, .about-overview-card > p:nth-of-type(2), .about-facts strong, .about-coordinator-card > a strong, .about-coordinator-card > p strong, .announcements-intro, .submission-disclaimer p, .problem-summary, .eyebrow, .dashboard-event-badge small, .dashboard-sidebar-date strong, .dashboard-sidebar-help > span, .account-menu-trigger, .account-dropdown > button, .profile-summary-card p, .about-objectives-card ul, .problem-search .field-control, .empty-state > p, .back-to-list, .problem-detail-section ul, .problem-cta-button, .submission-form .field-label, .submission-form .field-control, .submission-submit { font-size: max(var(--dmin), calc(9px * var(--dz))); }
+  .dashboard-breadcrumb strong, .dashboard-page-action .button, .quick-link-card h3, .problem-detail-section > p, .submission-team-card h2, .field-hint, .dashboard-brand .event-mark-type strong, .dashboard-nav-link, .account-avatar, .account-dropdown-head strong, .welcome-chip strong, .submission-disclaimer > span, .submission-deadline-note strong, .submission-tips-card h3, .not-found-card > p:not(.eyebrow) { font-size: max(var(--dmin), calc(10px * var(--dz))); }
+  .dashboard-page-description, .welcome-copy > p:last-child, .submission-status-card h3, .announcement-grid .announcement-card h3, .field-error, .profile-summary-card h3, .dashboard-timeline-card .timeline-content h3, .about-info-card h3, .admin-placeholder-card > p:not(.eyebrow) { font-size: max(var(--dmin), calc(11px * var(--dz))); }
+  .announcement-card h3, .field-label, .dashboard-breadcrumb i, .about-objectives-card > h3, .problem-aside-card h2, .submission-form-heading h2 { font-size: max(var(--dmin), calc(12px * var(--dz))); }
+  .about-lead, .problem-card h2, .submission-current-status h2 { font-size: max(var(--dmin), calc(13px * var(--dz))); }
+  .dashboard-section-heading h2, .profile-summary-avatar, .domain-dashboard-heading h2, .empty-state h2 { font-size: max(var(--dmin), calc(14px * var(--dz))); }
+
+  /* Badges and small buttons use Tailwind classes, so target those */
+  [class*="text-[9px]"] { font-size: max(var(--dmin), calc(9px * var(--dz))); }
+  [class*="text-[10px]"] { font-size: max(var(--dmin), calc(10px * var(--dz))); }
+  [class*="text-[11px]"] { font-size: max(var(--dmin), calc(11px * var(--dz))); }
+  .text-xs { font-size: max(var(--dmin), calc(12px * var(--dz))); }
+}
+
+/* Controls sized to match the larger text */
+.dashboard-app .domain-filter { min-height: 36px; padding: 5px 12px; }
+.dashboard-app .domain-filter span { min-width: 20px; height: 20px; }
+.dashboard-app .problem-search .field-control { height: 44px; padding-left: 42px; }
+.dashboard-app .problem-search > svg { left: 14px; }
+.dashboard-app .submission-form .field-control { min-height: 44px; }
+.dashboard-app .dashboard-nav-link { min-height: 44px; }
+
+/* Equal-height domain cards */
+.dashboard-app .dashboard-domain-grid { align-items: stretch; gap: 12px; }
+.dashboard-app .dashboard-domain-grid > * { display: flex; }
+.dashboard-app .dashboard-domain-grid .domain-card { width: 100%; }
+
+
+/* Home page + remaining small text */
+.dashboard-app {
+  .home-info-grid small, .sample-content-badge, .tech-tag-list .badge { font-size: max(var(--dmin), calc(6px * var(--dz))); }
+  .countdown-caption, .quiet-tag, .demo-mode-pill, .permission-icon-row small { font-size: max(var(--dmin), calc(7px * var(--dz))); }
+  .home-info-grid strong { font-size: max(var(--dmin), calc(8px * var(--dz))); }
+  .home-theme, .illustrative-banner p, .link-permission { font-size: max(var(--dmin), calc(9px * var(--dz))); }
+  .home-countdown-card > p, .highlight-card > p, .illustrative-banner > span { font-size: max(var(--dmin), calc(10px * var(--dz))); }
+  .highlights-heading > p { font-size: max(var(--dmin), calc(11px * var(--dz))); }
+  .home-countdown-card > strong small { font-size: max(var(--dmin), calc(12px * var(--dz))); }
+}
+/* About: organising partners list */
+.dashboard-app .partner-name-list { gap: 9px; margin-top: 10px; }
+.dashboard-app .partner-name-list p { gap: 10px; font-size: max(var(--dmin), calc(10px * var(--dz))); }
+.dashboard-app .partner-name-list p > span { width: 6px; height: 6px; }
+.dashboard-app .about-info-card h3 { font-size: max(var(--dmin), calc(13px * var(--dz))); }
+
+/* About: coordinator cards */
+.about-coordinator-grid { align-items: stretch; gap: 14px; }
+.about-coordinator-card { gap: 0; }
+.about-coordinator-card > .meta-kicker { display: flex; align-items: center; min-height: 44px; }
+.about-coordinator-card > .coord-row {
+  display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 12px;
+  min-height: 60px; padding: 0; border-top: 1px solid var(--line);
+}
+.dashboard-app .about-coordinator-card .coord-row > .coord-num { color: #728da2; font-size: 12px; letter-spacing: .08em; }
+.dashboard-app .about-coordinator-card .coord-row > strong { color: #dceaf1; font-size: 15px; font-weight: 600; }
+.dashboard-app .about-coordinator-card .coord-row > .coord-phone { color: #9fb8c9; font-size: 14px; }
+.about-coordinator-card > small { display: block; padding-top: 12px; border-top: 1px solid var(--line); }

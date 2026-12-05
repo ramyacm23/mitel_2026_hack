@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Bell, CalendarDays, ChevronDown, CircleHelp, ClipboardList, FileUp, Home, LogOut, Menu, ShieldCheck, X } from "lucide-react";
+import { Bell, CalendarDays, ChevronDown, ClipboardList, FileUp, Home, LogOut, Menu, X } from "lucide-react";
 import { EventMark } from "@/components/layout/public-header";
 import { clearDemoUser } from "@/lib/mock-auth";
 import { getDaysUntilEvent } from "@/lib/event";
@@ -47,7 +47,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       </nav>
       <div className="dashboard-sidebar-spacer" />
       <div className="dashboard-sidebar-date"><CalendarDays size={15} /><div><span>EVENT DATES</span><strong>14–15 December 2026</strong></div></div>
-      <div className="dashboard-sidebar-help"><CircleHelp size={15} /><span>Need help?<small>Coordinator details on About</small></span></div>
+      
     </>
   );
 
@@ -59,11 +59,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <header className="dashboard-topbar">
           <button type="button" className="mobile-menu-trigger dashboard-mobile-menu" aria-label="Open participant navigation" onClick={() => setDrawerOpen(true)}><Menu size={19} /></button>
           <div className="dashboard-breadcrumb"><span>PARTICIPANT PORTAL</span><i>/</i><strong>{pathname.includes("about") ? "About & Announcements" : pathname.includes("problems") ? "Problem Statements" : pathname.includes("submission") ? "PPT Submission" : "Home"}</strong></div>
-          <div className="dashboard-topbar-right"><span className="demo-mode-pill"><i /> DEMO MODE</span><button className="account-menu-trigger" type="button" aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)}><span className="account-avatar">{(user?.fullName ?? "DP").slice(0, 1).toUpperCase()}</span><span className="account-trigger-name">{user?.fullName ?? "Demo participant"}</span><ChevronDown size={14} /></button>
-            {accountOpen ? <div className="account-dropdown"><div className="account-dropdown-head"><strong>{user?.fullName ?? "Demo participant"}</strong><small>{user?.email ?? "Preview profile · no account"}</small></div><button type="button" onClick={signOut}><LogOut size={15} /> End demo session</button></div> : null}
+          <div className="dashboard-topbar-right"><button className="account-menu-trigger" type="button" aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)}><span className="account-avatar">{(user?.fullName ?? "DP").slice(0, 1).toUpperCase()}</span><span className="account-trigger-name">{user?.fullName ?? "participant"}</span><ChevronDown size={14} /></button>
+            {accountOpen ? <div className="account-dropdown"><div className="account-dropdown-head"><strong>{user?.fullName ?? "participant"}</strong><small>{user?.email ?? "Participant account"}</small></div><button type="button" onClick={signOut}><LogOut size={15} /> Sign out</button></div> : null}
           </div>
         </header>
-        <div className="dashboard-demo-banner"><ShieldCheck size={16} /><span><strong>Preview environment</strong> — Participant data, announcements and submissions are mock content for Phase 1.</span><Link href="/">Event page</Link></div>
+        <div className="dashboard-demo-banner"><Link href="/">Event page</Link></div>
         <main className="dashboard-content">{children}</main>
         <footer className="dashboard-footer"><span>HEALTH TECH-A-THON 2026 <i /> VIT CHENNAI</span><span> {getDaysUntilEvent()} DAYS TO EVENT</span></footer>
       </div>
