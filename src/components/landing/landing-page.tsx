@@ -38,7 +38,6 @@ export function LandingPage() {
               {siteConfig.partners.map((p) => <div className="hero-org-row" key={p}><strong>{p}</strong></div>)}
               <div className="hero-org-row"><span>SPONSORED BY</span><strong className="mitel-wordmark">Mitel</strong></div>
             </div>
-            <a href="#domains" className="hero-scroll"><span>SCROLL TO EXPLORE</span><ArrowDownRight size={16} /></a>
           </div>
           <div className="hero-art-wrap"><HeroArtwork /><div className="hero-art-callout"><span>01</span><div><strong>HEALTH × ENGINEERING</strong><small>Ideas that connect care</small></div></div></div>
           <div className="hero-side-index">HTT <span>—</span> 2026</div>
@@ -72,7 +71,7 @@ export function LandingPage() {
 
       <section className="section-block timeline-section" id="timeline">
         <div className="site-container timeline-layout">
-          <Reveal><div><SectionHeading eyebrow="EVENT TIMELINE" title={<>Two days.<br /><em>Twenty-four hours.</em></>} description="The published event window is 14–15 December 2026. Further schedule details will be shared when available." /><div className="timeline-venue"><span className="venue-pin"><ArrowUpRight size={17} /></span><div><span className="meta-kicker">VENUE</span><strong>{eventDetails.venue}</strong><small>{siteConfig.institution}</small></div></div></div></Reveal>
+          <Reveal><div><SectionHeading eyebrow="EVENT TIMELINE" title={<>Two days.<br /><em>Twenty-four hours.</em></>} description="The event window is  from 14th December to 15th December 2026. Further schedule details will be shared soon." /><div className="timeline-venue"><span className="venue-pin"><ArrowUpRight size={17} /></span><div><span className="meta-kicker">VENUE</span><strong>{eventDetails.venue}</strong><small>{siteConfig.institution}</small></div></div></div></Reveal>
           <Reveal delay={0.1}><EventTimeline /></Reveal>
         </div>
       </section>

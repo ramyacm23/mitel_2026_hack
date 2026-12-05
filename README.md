@@ -42,12 +42,12 @@ npm run start
 | `/` | Public event landing page, five domains, event overview, highlights, timeline, coordinators and poster |
 | `/login` | Validated demo sign-in with show/hide password and remember-me behavior |
 | `/register` | Validated demo participant profile form |
-| `/dashboard` | Participant portal summary, profile preview, event status, countdown, announcements and quick access |
+| `/dashboard` | Participant portal summary, profile, event status, countdown, announcements and quick access |
 | `/dashboard/home` | Participant event overview, domains, timeline and latest announcement |
 | `/dashboard/about` | Event details, organisers, coordinators and sample announcements |
 | `/dashboard/problems` | Searchable, filterable illustrative prompts across all five domains |
 | `/dashboard/problems/[id]` | Detailed illustrative prompt view |
-| `/dashboard/submission` | Validated, non-persistent presentation submission preview |
+| `/dashboard/submission` | Validated, non-persistent presentation submission |
 | `/admin` | Separate placeholder layout for a future admin experience; no admin controls or participant navigation |
 
 The participant sidebar has exactly four primary sections: Home, About & Announcements, Problem Statements, and PPT Submission.

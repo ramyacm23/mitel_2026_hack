@@ -13,7 +13,7 @@ export function PublicFooter() {
             <p>{siteConfig.institution}<br />{siteConfig.organiser}</p>
           </div>
           <div className="footer-meta">
-            <span className="footer-label">Organised with</span>
+            <span className="footer-label">Organised BY</span>
             <p>{siteConfig.partners.join(" · ")}</p>
           </div>
           <div className="footer-meta">
@@ -21,8 +21,6 @@ export function PublicFooter() {
             <p>{siteConfig.sponsor}</p>
           </div>
           <div className="footer-contact">
-            <span className="footer-label">Contact</span>
-            <p>Contact details to be announced</p>
             <Link href="/login">Participant portal <ArrowUpRight size={13} /></Link>
           </div>
         </div>

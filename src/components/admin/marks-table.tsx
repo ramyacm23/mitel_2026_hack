@@ -1,0 +1,123 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { saveMarks, publishAllMarks } from "@/app/admin/actions";
+
+export type AdminRow = {
+  id: string;
+  full_name: string;
+  email: string;
+  submissions: { project_title: string; problem_id: string; presentation_url: string }[];
+  marks: { round1: number | null; round2: number | null; published: boolean }[];
+};
+
+type Draft = { round1: string; round2: string };
+
+function parseMark(value: string): number | null {
+  return value.trim() === "" ? null : Number(value);
+}
+
+export function MarksTable({ rows }: { rows: AdminRow[] }) {
+  const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
+    Object.fromEntries(
+      rows.map((row) => [
+        row.id,
+        {
+          round1: row.marks[0]?.round1?.toString() ?? "",
+          round2: row.marks[0]?.round2?.toString() ?? "",
+        },
+      ])
+    )
+  );
+  const [pending, startTransition] = useTransition();
+
+  function updateDraft(id: string, field: keyof Draft, value: string) {
+    setDrafts((prev) => ({ ...prev, [id]: { ...prev[id], [field]: value } }));
+  }
+
+  function save(id: string) {
+    const draft = drafts[id];
+    startTransition(async () => {
+      const result = await saveMarks(id, parseMark(draft.round1), parseMark(draft.round2));
+      if (result.ok) toast.success(result.message);
+      else toast.error(result.message);
+    });
+  }
+
+  function publish() {
+    startTransition(async () => {
+      const result = await publishAllMarks();
+      if (result.ok) toast.success(result.message);
+      else toast.error(result.message);
+    });
+  }
+
+  return (
+    <div className="admin-page">
+      <div className="admin-toolbar">
+        <div>
+          <span className="meta-kicker">ADMIN</span>
+          <h1>Enter and publish marks</h1>
+        </div>
+        <button type="button" className="button" onClick={publish} disabled={pending}>
+          Publish all marks
+        </button>
+      </div>
+
+      <div className="admin-table-wrap">
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Problem</th>
+              <th>Project</th>
+              <th>Link</th>
+              <th>Round 1</th>
+              <th>Round 2</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const submission = row.submissions[0];
+              const mark = row.marks[0];
+              const draft = drafts[row.id] ?? { round1: "", round2: "" };
+              const total = (parseMark(draft.round1) ?? 0) + (parseMark(draft.round2) ?? 0);
+
+              return (
+                <tr key={row.id}>
+                  <td>{row.full_name}</td>
+                  <td>{row.email}</td>
+                  <td>{submission?.problem_id ?? "-"}</td>
+                  <td>{submission?.project_title ?? "No submission"}</td>
+                  <td>
+                    {submission ? (
+                      <a href={submission.presentation_url} target="_blank" rel="noreferrer">Open</a>
+                    ) : "-"}
+                  </td>
+                  <td>
+                    <input className="field-control" type="number" min={0} max={100} value={draft.round1} onChange={(e) => updateDraft(row.id, "round1", e.target.value)} />
+                  </td>
+                  <td>
+                    <input className="field-control" type="number" min={0} max={100} value={draft.round2} onChange={(e) => updateDraft(row.id, "round2", e.target.value)} />
+                  </td>
+                  <td>{total}</td>
+                  <td>{mark?.published ? "Published" : "Not published"}</td>
+                  <td>
+                    <button type="button" className="button" onClick={() => save(row.id)} disabled={pending}>
+                      Save
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

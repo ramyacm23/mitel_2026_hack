@@ -51,14 +51,7 @@ export const announcements: Announcement[] = [
     date: "Date to be announced",
     category: "Event update",
     pinned: true,
-  },
-  {
-    id: "sample-platform",
-    title: "Participant portal preview",
-    body: "This portal currently uses mock content. Event information and participant features will be connected in a later phase.",
-    date: "Date to be announced",
-    category: "Platform",
-  },
+  }
 ];
 
 export const problemStatements: ProblemStatement[] = [
