@@ -537,13 +537,3 @@ html { scroll-padding-top: 90px; }
 .dashboard-app .about-coordinator-card .coord-row > strong { color: #dceaf1; font-size: 15px; font-weight: 600; }
 .dashboard-app .about-coordinator-card .coord-row > .coord-phone { color: #9fb8c9; font-size: 14px; }
 .about-coordinator-card > small { display: block; padding-top: 12px; border-top: 1px solid var(--line); }
-.round-score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 11px; }
-.round-score-card { display: grid; min-height: 112px; align-content: space-between; padding: 14px 16px; border: 1px solid rgba(139,180,207,.12); border-radius: 12px; background: linear-gradient(135deg, rgba(10,31,50,.96), rgba(6,21,36,.96)); }
-.round-score-card > span { color: #7d96a9; font-size: 8px; font-weight: 750; letter-spacing: .15em; }
-.round-score-card > strong { margin-top: 9px; color: #eaf8fc; font-size: 27px; font-weight: 700; letter-spacing: -.04em; }
-.round-score-card > small { margin-top: 3px; color: #738da1; font-size: 8px; }
-.round-score-total { border-color: rgba(255,211,87,.2); }
-.round-score-total > span { color: #c4a95a; }
-.round-score-pending { display: flex; align-items: center; gap: 11px; padding: 15px; border: 1px solid rgba(255,211,87,.16); border-radius: 12px; background: rgba(255,211,87,.035); color: #d3bc69; }
-.round-score-pending > svg { flex: 0 0 auto; }
-.round-score-pending p { margin: 0; color: #a8a48a; font-size: 9px; line-height: 1.6; }

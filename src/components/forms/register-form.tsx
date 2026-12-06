@@ -23,12 +23,12 @@ type RegistrationValues = {
 
 export function RegisterForm() {
   const router = useRouter();
-  const supabase = createClient();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<RegistrationValues>({
     resolver: zodResolver(registrationSchema),
   });
 
   const onSubmit = handleSubmit(async ({ fullName, email, contact, college, password }) => {
+    const supabase = createClient();
     const { error } = await supabase.auth.signUp({
       email,
       password,

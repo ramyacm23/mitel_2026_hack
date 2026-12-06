@@ -28,7 +28,6 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export function SubmissionForm() {
-  const supabase = createClient();
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormValues>({
@@ -37,6 +36,7 @@ export function SubmissionForm() {
   });
 
   useEffect(() => {
+    const supabase = createClient();
     supabase
       .from("submissions")
       .select("problem_id, project_title, presentation_url")

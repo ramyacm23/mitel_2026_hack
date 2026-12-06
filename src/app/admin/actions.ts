@@ -64,6 +64,5 @@ export async function publishAllMarks(): Promise<ActionResult> {
 
   if (error) return { ok: false, message: error.message };
   revalidatePath("/admin");
-  revalidatePath("/dashboard");
   return { ok: true, message: "All marks published." };
 }
