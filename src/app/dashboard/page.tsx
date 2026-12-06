@@ -33,7 +33,7 @@ export default async function DashboardPage() {
       .maybeSingle(),
     supabase
       .from("marks")
-      .select("round1, round2, total")
+      .select("round1, round2")
       .eq("user_id", user.id)
       .eq("published", true)
       .maybeSingle(),
@@ -42,6 +42,7 @@ export default async function DashboardPage() {
   const days = getDaysUntilEvent();
   const status = getEventStatus();
   const linkIsDrive = submission ? drivePattern.test(submission.presentation_url) : false;
+  const totalMark = mark ? (mark.round1 ?? 0) + (mark.round2 ?? 0) : null;
 
   return (
     <div className="dashboard-page">
@@ -62,13 +63,46 @@ export default async function DashboardPage() {
         <StatCard label="EVENT DATES" value="14–15 Dec" detail={eventDetails.format} icon={CalendarDays} accent="violet" />
         <StatCard label="VENUE" value={eventDetails.venue} detail="VIT Chennai" icon={MapPin} accent="green" />
         <StatCard
-          label="YOUR MARKS"
-          value={mark ? `${mark.total ?? 0}` : "Not released"}
-          detail={mark ? `Round 1: ${mark.round1 ?? "-"} · Round 2: ${mark.round2 ?? "-"}` : "Published by the organisers"}
+          label="TOTAL MARKS"
+          value={totalMark === null ? "Not released" : `${totalMark}`}
+          detail={mark ? "Published by the organisers" : "Results will appear here"}
           icon={Trophy}
           accent="gold"
         />
       </div>
+
+      <section className="dashboard-section-block">
+        <div className="dashboard-section-heading">
+          <div>
+            <span className="meta-kicker">RESULTS</span>
+            <h2>Round scores</h2>
+          </div>
+        </div>
+        {mark ? (
+          <div className="round-score-grid">
+            <div className="round-score-card">
+              <span>ROUND 1</span>
+              <strong>{mark.round1 ?? "—"}</strong>
+              <small>Score out of 100</small>
+            </div>
+            <div className="round-score-card">
+              <span>ROUND 2</span>
+              <strong>{mark.round2 ?? "—"}</strong>
+              <small>Score out of 100</small>
+            </div>
+            <div className="round-score-card round-score-total">
+              <span>TOTAL</span>
+              <strong>{totalMark}</strong>
+              <small>Combined score</small>
+            </div>
+          </div>
+        ) : (
+          <div className="round-score-pending">
+            <Trophy size={18} />
+            <p>Marks haven’t been released yet. Your round scores will appear here after the organisers publish them.</p>
+          </div>
+        )}
+      </section>
 
       <section className="dashboard-section-block">
         <div className="dashboard-section-heading">
