@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveMarks, publishAllMarks } from "@/app/admin/actions";
+import { LogoutButton } from "@/components/admin/logout-button";
 
 export type AdminRow = {
   id: string;
@@ -18,7 +19,7 @@ function parseMark(value: string): number | null {
   return value.trim() === "" ? null : Number(value);
 }
 
-export function MarksTable({ rows, loadError }: { rows: AdminRow[]; loadError?: string | null }) {
+export function MarksTable({ rows }: { rows: AdminRow[] }) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
     Object.fromEntries(
       rows.map((row) => {
@@ -63,11 +64,13 @@ export function MarksTable({ rows, loadError }: { rows: AdminRow[]; loadError?: 
           <span className="meta-kicker">ADMIN</span>
           <h1>Enter and publish marks</h1>
         </div>
-        <button type="button" className="button" onClick={publish} disabled={pending}>
-          Publish all marks
-        </button>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button type="button" className="button" onClick={publish} disabled={pending}>
+            Publish all marks
+          </button>
+          <LogoutButton />
+        </div>
       </div>
-      {loadError ? <p className="field-error" role="alert">Could not load admin data: {loadError}</p> : null}
 
       <div className="admin-table-wrap">
         <table className="admin-table">
