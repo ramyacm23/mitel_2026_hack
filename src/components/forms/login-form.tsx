@@ -28,7 +28,9 @@ export function LoginForm() {
       return;
     }
     toast.success("Signed in", { description: "Welcome to the participant portal." });
-    router.push("/dashboard");
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user!.id).single();
+    router.push(profile?.role === "admin" ? "/admin" : "/dashboard");;
     router.refresh();
   });
 

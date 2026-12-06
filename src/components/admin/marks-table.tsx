@@ -6,10 +6,10 @@ import { saveMarks, publishAllMarks } from "@/app/admin/actions";
 
 export type AdminRow = {
   id: string;
-  full_name: string;
-  email: string;
-  submissions: { project_title: string; problem_id: string; presentation_url: string }[];
-  marks: { round1: number | null; round2: number | null; published: boolean }[];
+  full_name: string | null;
+  email: string | null;
+  submissions: { project_title: string | null; problem_id: string | null; presentation_url: string | null }[] | null;
+  marks: { round1: number | null; round2: number | null; published: boolean }[] | null;
 };
 
 type Draft = { round1: string; round2: string };
@@ -21,13 +21,16 @@ function parseMark(value: string): number | null {
 export function MarksTable({ rows }: { rows: AdminRow[] }) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
     Object.fromEntries(
-      rows.map((row) => [
-        row.id,
-        {
-          round1: row.marks[0]?.round1?.toString() ?? "",
-          round2: row.marks[0]?.round2?.toString() ?? "",
-        },
-      ])
+      rows.map((row) => {
+        const mark = row.marks?.[0];
+        return [
+          row.id,
+          {
+            round1: mark?.round1?.toString() ?? "",
+            round2: mark?.round2?.toString() ?? "",
+          },
+        ];
+      })
     )
   );
   const [pending, startTransition] = useTransition();
@@ -37,7 +40,7 @@ export function MarksTable({ rows }: { rows: AdminRow[] }) {
   }
 
   function save(id: string) {
-    const draft = drafts[id];
+    const draft = drafts[id] ?? { round1: "", round2: "" };
     startTransition(async () => {
       const result = await saveMarks(id, parseMark(draft.round1), parseMark(draft.round2));
       if (result.ok) toast.success(result.message);
@@ -83,27 +86,43 @@ export function MarksTable({ rows }: { rows: AdminRow[] }) {
           </thead>
           <tbody>
             {rows.map((row) => {
-              const submission = row.submissions[0];
-              const mark = row.marks[0];
+              const submission = row.submissions?.[0];
+              const mark = row.marks?.[0];
               const draft = drafts[row.id] ?? { round1: "", round2: "" };
               const total = (parseMark(draft.round1) ?? 0) + (parseMark(draft.round2) ?? 0);
 
               return (
                 <tr key={row.id}>
-                  <td>{row.full_name}</td>
-                  <td>{row.email}</td>
+                  <td>{row.full_name ?? "-"}</td>
+                  <td>{row.email ?? "-"}</td>
                   <td>{submission?.problem_id ?? "-"}</td>
                   <td>{submission?.project_title ?? "No submission"}</td>
                   <td>
-                    {submission ? (
+                    {submission?.presentation_url ? (
                       <a href={submission.presentation_url} target="_blank" rel="noreferrer">Open</a>
-                    ) : "-"}
+                    ) : (
+                      "-"
+                    )}
                   </td>
                   <td>
-                    <input className="field-control" type="number" min={0} max={100} value={draft.round1} onChange={(e) => updateDraft(row.id, "round1", e.target.value)} />
+                    <input
+                      className="field-control"
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={draft.round1}
+                      onChange={(e) => updateDraft(row.id, "round1", e.target.value)}
+                    />
                   </td>
                   <td>
-                    <input className="field-control" type="number" min={0} max={100} value={draft.round2} onChange={(e) => updateDraft(row.id, "round2", e.target.value)} />
+                    <input
+                      className="field-control"
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={draft.round2}
+                      onChange={(e) => updateDraft(row.id, "round2", e.target.value)}
+                    />
                   </td>
                   <td>{total}</td>
                   <td>{mark?.published ? "Published" : "Not published"}</td>
