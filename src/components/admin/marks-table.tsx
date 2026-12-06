@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveMarks, publishAllMarks } from "@/app/admin/actions";
+import { LogoutButton } from "@/components/admin/logout-button";
 
 export type AdminRow = {
   id: string;
@@ -63,10 +64,14 @@ export function MarksTable({ rows }: { rows: AdminRow[] }) {
           <span className="meta-kicker">ADMIN</span>
           <h1>Enter and publish marks</h1>
         </div>
-        <button type="button" className="button" onClick={publish} disabled={pending}>
-          Publish all marks
-        </button>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button type="button" className="button" onClick={publish} disabled={pending}>
+            Publish all marks
+          </button>
+          <LogoutButton />
+        </div>
       </div>
+
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
