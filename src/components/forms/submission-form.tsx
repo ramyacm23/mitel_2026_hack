@@ -83,8 +83,7 @@ export function SubmissionForm() {
           )}
         </Card>
       </div>
-      <aside className="submission-status-column"><Card className="submission-current-status"><span className="meta-kicker">SUBMISSION STATUS</span><span className={saved ? "submission-state-badge demo-response" : "submission-state-badge"}>{saved ? <><Check size={13} /> Saved</> : <><CircleAlert size={13} /> Not submitted</>}</span><h2>{saved ? "Submission received" : "No presentation on record"}</h2><p>{saved ? "Your presentation link has been saved for the organisers. You can update it until the deadline." : "Fill in the form and submit to save your presentation link."}</p><div className="submission-status-divider" /><div className="submission-status-detail"><span>Data storage</span><strong>Connected</strong></div><div className="submission-status-detail"><span>Deadline</span><strong>To be announced</strong></div></Card>
-        <Card className="submission-tips-card"><span className="meta-kicker">BEFORE YOU SUBMIT</span><h3>Check the link access</h3><p>Set the link to Anyone with the link can view, so the organisers and reviewers can open it.</p><div className="permission-icon-row"><span><Check size={14} /></span><small>Share permission confirmed by participant</small></div></Card></aside>
+        <Card className="submission-tips-card"><span className="meta-kicker">BEFORE YOU SUBMIT</span><h3>Check the link access</h3><p>Set the link to Anyone with the link can view, so the organisers and reviewers can open it.</p><div className="permission-icon-row"><span><Check size={14} /></span><small>Share permission confirmed by participant</small></div></Card>
     </div>
   );
 }

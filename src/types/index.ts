@@ -17,7 +17,7 @@ export type ProblemStatement = {
   outcomes: string[];
   constraints: string[];
   technologies: string[];
-  illustrative: true;
+  illustrative: boolean;
 };
 
 export type Announcement = {

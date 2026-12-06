@@ -9,8 +9,8 @@ export type AdminRow = {
   id: string;
   full_name: string | null;
   email: string | null;
-  submissions: { project_title: string | null; problem_id: string | null; presentation_url: string | null }[] | null;
-  marks: { round1: number | null; round2: number | null; published: boolean }[] | null;
+  submissions: { project_title: string | null; problem_id: string | null; presentation_url: string | null } | null;
+  marks: { round1: number | null; round2: number | null; published: boolean } | null;
 };
 
 type Draft = { round1: string; round2: string };
@@ -22,16 +22,13 @@ function parseMark(value: string): number | null {
 export function MarksTable({ rows }: { rows: AdminRow[] }) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
     Object.fromEntries(
-      rows.map((row) => {
-        const mark = row.marks?.[0];
-        return [
-          row.id,
-          {
-            round1: mark?.round1?.toString() ?? "",
-            round2: mark?.round2?.toString() ?? "",
-          },
-        ];
-      })
+      rows.map((row) => [
+        row.id,
+        {
+          round1: row.marks?.round1?.toString() ?? "",
+          round2: row.marks?.round2?.toString() ?? "",
+        },
+      ])
     )
   );
   const [pending, startTransition] = useTransition();
@@ -90,8 +87,8 @@ export function MarksTable({ rows }: { rows: AdminRow[] }) {
           </thead>
           <tbody>
             {rows.map((row) => {
-              const submission = row.submissions?.[0];
-              const mark = row.marks?.[0];
+              const submission = row.submissions;
+              const mark = row.marks;
               const draft = drafts[row.id] ?? { round1: "", round2: "" };
               const total = (parseMark(draft.round1) ?? 0) + (parseMark(draft.round2) ?? 0);
 

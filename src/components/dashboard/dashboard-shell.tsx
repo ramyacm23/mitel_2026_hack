@@ -5,9 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bell, CalendarDays, ChevronDown, ClipboardList, FileUp, Home, LogOut, Menu, X } from "lucide-react";
 import { EventMark } from "@/components/layout/public-header";
-import { clearDemoUser } from "@/lib/mock-auth";
 import { getDaysUntilEvent } from "@/lib/event";
-import { useDemoUser } from "@/hooks/use-demo-user";
 
 const dashboardNav = [
   { label: "Home", href: "/dashboard/home", icon: Home },
@@ -21,14 +19,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const user = useDemoUser();
 
   const isActive = (href: string) => href === "/dashboard/home"
     ? pathname === "/dashboard" || pathname === "/dashboard/home"
     : pathname === href || pathname.startsWith(`${href}/`);
 
   const signOut = () => {
-    clearDemoUser();
     setAccountOpen(false);
     router.push("/login");
   };
@@ -63,7 +59,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             {accountOpen ? <div className="account-dropdown"><div className="account-dropdown-head"><strong>{user?.fullName ?? "participant"}</strong><small>{user?.email ?? "Participant account"}</small></div><button type="button" onClick={signOut}><LogOut size={15} /> Sign out</button></div> : null}
           </div>
         </header>
-        <div className="dashboard-demo-banner"><Link href="/">Event page</Link></div>
+        <div className="dashboard-event-link"><Link href="/">Event page</Link></div>
         <main className="dashboard-content">{children}</main>
         <footer className="dashboard-footer"><span>HEALTH TECH-A-THON 2026 <i /> VIT CHENNAI</span><span> {getDaysUntilEvent()} DAYS TO EVENT</span></footer>
       </div>
