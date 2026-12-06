@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Cpu, HeartPulse, Layers3, UsersRound } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Cpu, HeartPulse, Layers3, UsersRound } from "lucide-react";
 import { PublicLayout } from "@/components/layout/public-layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";

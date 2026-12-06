@@ -18,7 +18,7 @@ function parseMark(value: string): number | null {
   return value.trim() === "" ? null : Number(value);
 }
 
-export function MarksTable({ rows }: { rows: AdminRow[] }) {
+export function MarksTable({ rows, loadError }: { rows: AdminRow[]; loadError?: string | null }) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
     Object.fromEntries(
       rows.map((row) => {
@@ -67,6 +67,7 @@ export function MarksTable({ rows }: { rows: AdminRow[] }) {
           Publish all marks
         </button>
       </div>
+      {loadError ? <p className="field-error" role="alert">Could not load admin data: {loadError}</p> : null}
 
       <div className="admin-table-wrap">
         <table className="admin-table">

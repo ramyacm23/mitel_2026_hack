@@ -50,5 +50,6 @@ export async function submitPresentation(input: {
   }
 
   revalidatePath("/dashboard/submission");
+  revalidatePath("/admin");
   return { ok: true, message: "Submission saved." };
 }
