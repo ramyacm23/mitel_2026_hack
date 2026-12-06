@@ -14,7 +14,6 @@ import { loginSchema, type LoginFormValues } from "@/lib/validation";
 
 export function LoginForm() {
   const router = useRouter();
-  const supabase = createClient();
   const { register, handleSubmit, setValue, control, formState: { errors, isSubmitting } } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "", remember: false },
@@ -22,6 +21,7 @@ export function LoginForm() {
   const remember = useWatch({ control, name: "remember" });
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
+    const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       toast.error("Sign-in failed", { description: error.message });
@@ -35,6 +35,7 @@ export function LoginForm() {
   });
 
   async function signInWithGoogle() {
+    const supabase = createClient();
     await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },

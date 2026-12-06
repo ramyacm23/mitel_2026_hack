@@ -13,31 +13,11 @@ export default async function AdminPage() {
   const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (me?.role !== "admin") redirect("/dashboard");
 
-  const [
-    { data: participants, error: participantsError },
-    { data: submissions, error: submissionsError },
-  ] = await Promise.all([
-    supabase
-      .from("profiles")
-      .select("id, full_name, email, marks(round1, round2, published)")
-      .eq("role", "student")
-      .order("full_name"),
-    supabase
-      .from("submissions")
-      .select("user_id, project_title, problem_id, presentation_url"),
-  ]);
+  const { data } = await supabase
+    .from("profiles")
+    .select("id, full_name, email, submissions(project_title, problem_id, presentation_url), marks(round1, round2, published)")
+    .eq("role", "student")
+    .order("full_name");
 
-  const submissionsByUserId = new Map(
-    (submissions ?? []).map(({ user_id, ...submission }) => [user_id, submission] as const)
-  );
-  const rows = (participants ?? []).map((participant) => {
-    const submission = submissionsByUserId.get(participant.id);
-    return {
-      ...participant,
-      submissions: submission ? [submission] : [],
-    };
-  });
-  const loadError = participantsError ?? submissionsError;
-
-  return <MarksTable rows={rows as AdminRow[]} loadError={loadError?.message ?? null} />;
+  return <MarksTable rows={(data ?? []) as AdminRow[]} />;
 }
