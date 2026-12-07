@@ -9,7 +9,7 @@ import { useDemoUser } from "@/hooks/use-demo-user";
 import { getDaysUntilEvent } from "@/lib/event";
 
 const dashboardNav = [
-  { label: "Home", href: "/dashboard/home", icon: Home },
+  { label: "Home", href: "/dashboard", icon: Home },
   { label: "About & Announcements", href: "/dashboard/about", icon: Bell },
   { label: "Problem Statements", href: "/dashboard/problems", icon: ClipboardList },
   { label: "PPT Submission", href: "/dashboard/submission", icon: FileUp },
@@ -22,8 +22,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
 
-  const isActive = (href: string) => href === "/dashboard/home"
-    ? pathname === "/dashboard" || pathname === "/dashboard/home"
+  const isActive = (href: string) => href === "/dashboard"
+    ? pathname === "/dashboard"
     : pathname === href || pathname.startsWith(`${href}/`);
 
   const signOut = () => {
