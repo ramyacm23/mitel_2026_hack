@@ -13,11 +13,48 @@ export default async function AdminPage() {
   const { data: me } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (me?.role !== "admin") redirect("/dashboard");
 
-  const { data } = await supabase
+  const { data: participants, error: participantsError } = await supabase
     .from("profiles")
-    .select("id, full_name, email, submissions(project_title, problem_id, presentation_url), marks(round1, round2, published)")
+    .select("id, full_name, email")
     .eq("role", "student")
     .order("full_name");
 
-  return <MarksTable rows={(data ?? []) as AdminRow[]} />;
+  const participantIds = (participants ?? []).map((participant) => participant.id);
+  let submissions: {
+    user_id: string;
+    project_title: string | null;
+    problem_id: string | null;
+    presentation_url: string | null;
+  }[] = [];
+  let marks: { user_id: string; round1: number | null; round2: number | null; published: boolean }[] = [];
+  let submissionError: string | null = null;
+  let marksError: string | null = null;
+
+  if (participantIds.length) {
+    const [submissionResult, marksResult] = await Promise.all([
+      supabase
+        .from("submissions")
+        .select("user_id, project_title, problem_id, presentation_url")
+        .in("user_id", participantIds),
+      supabase
+        .from("marks")
+        .select("user_id, round1, round2, published")
+        .in("user_id", participantIds),
+    ]);
+    submissions = submissionResult.data ?? [];
+    marks = marksResult.data ?? [];
+    submissionError = submissionResult.error?.message ?? null;
+    marksError = marksResult.error?.message ?? null;
+  }
+
+  const submissionByUser = new Map(submissions.map((submission) => [submission.user_id, submission]));
+  const marksByUser = new Map(marks.map((mark) => [mark.user_id, mark]));
+  const rows: AdminRow[] = (participants ?? []).map((participant) => ({
+    ...participant,
+    submissions: submissionByUser.get(participant.id) ?? null,
+    marks: marksByUser.get(participant.id) ?? null,
+  }));
+  const dataError = [participantsError?.message, submissionError, marksError].filter(Boolean).join(" ");
+
+  return <MarksTable rows={rows} dataError={dataError || null} />;
 }

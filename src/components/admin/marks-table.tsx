@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveMarks, publishAllMarks } from "@/app/admin/actions";
 import { LogoutButton } from "@/components/admin/logout-button";
+import { getProblem } from "@/lib/mock-data";
 
 export type AdminRow = {
   id: string;
@@ -19,7 +20,7 @@ function parseMark(value: string): number | null {
   return value.trim() === "" ? null : Number(value);
 }
 
-export function MarksTable({ rows }: { rows: AdminRow[] }) {
+export function MarksTable({ rows, dataError }: { rows: AdminRow[]; dataError?: string | null }) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
     Object.fromEntries(
       rows.map((row) => [
@@ -69,6 +70,8 @@ export function MarksTable({ rows }: { rows: AdminRow[] }) {
         </div>
       </div>
 
+      {dataError ? <p className="admin-data-error" role="alert">Some dashboard data could not be loaded: {dataError}</p> : null}
+
       <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
@@ -91,12 +94,16 @@ export function MarksTable({ rows }: { rows: AdminRow[] }) {
               const mark = row.marks;
               const draft = drafts[row.id] ?? { round1: "", round2: "" };
               const total = (parseMark(draft.round1) ?? 0) + (parseMark(draft.round2) ?? 0);
+              const problem = submission?.problem_id ? getProblem(submission.problem_id) : undefined;
+              const hasMarks = draft.round1 !== "" || draft.round2 !== "";
 
               return (
                 <tr key={row.id}>
                   <td>{row.full_name ?? "-"}</td>
                   <td>{row.email ?? "-"}</td>
-                  <td>{submission?.problem_id ?? "-"}</td>
+                  <td>
+                    {problem ? <span className="admin-problem" title={problem.title}><strong>{problem.id}</strong><small>{problem.title}</small></span> : submission?.problem_id ?? "-"}
+                  </td>
                   <td>{submission?.project_title ?? "No submission"}</td>
                   <td>
                     {submission?.presentation_url ? (
@@ -125,7 +132,7 @@ export function MarksTable({ rows }: { rows: AdminRow[] }) {
                       onChange={(e) => updateDraft(row.id, "round2", e.target.value)}
                     />
                   </td>
-                  <td>{total}</td>
+                  <td>{hasMarks ? total : "—"}</td>
                   <td>{mark?.published ? "Published" : "Not published"}</td>
                   <td>
                     <button type="button" className="button" onClick={() => save(row.id)} disabled={pending}>

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bell, CalendarDays, ChevronDown, ClipboardList, FileUp, Home, LogOut, Menu, X } from "lucide-react";
 import { EventMark } from "@/components/layout/public-header";
+import { useDemoUser } from "@/hooks/use-demo-user";
 import { getDaysUntilEvent } from "@/lib/event";
 
 const dashboardNav = [
@@ -15,6 +16,7 @@ const dashboardNav = [
 ];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const user = useDemoUser();
   const pathname = usePathname();
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);

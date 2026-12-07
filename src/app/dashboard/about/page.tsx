@@ -31,7 +31,7 @@ export default function AboutPage() {
           </Card>
         </div>
       </section>
-      <section className="about-section announcements-section" aria-labelledby="announcements-heading"><div className="about-section-title"><span className="about-section-icon announcement-section-icon"><Mail size={18} /></span><div><span className="meta-kicker">02 / ANNOUNCEMENTS · SAMPLE CONTENT</span><h2 id="announcements-heading">Event updates</h2></div><Badge tone="gold" className="sample-content-badge">Sample content</Badge></div><p className="announcements-intro">These examples are clearly marked as placeholders. Official announcements will replace them when available.</p><div className="announcement-grid">{announcements.map((announcement) => <AnnouncementCard announcement={announcement} key={announcement.id} />)}</div></section>
+      <section className="about-section announcements-section" aria-labelledby="announcements-heading"><div className="about-section-title"><span className="about-section-icon announcement-section-icon"><Mail size={18} /></span><div><span className="meta-kicker">02 / ANNOUNCEMENTS</span><h2 id="announcements-heading">Event updates</h2></div></div><p className="announcements-intro">Updates from the organisers.</p><div className="announcement-grid">{announcements.length ? announcements.map((announcement) => <AnnouncementCard announcement={announcement} key={announcement.id} />) : <Card className="announcement-empty-state"><h3>No announcements yet</h3><p>Official event updates will appear here.</p></Card>}</div></section>
     </div>
   );
 }

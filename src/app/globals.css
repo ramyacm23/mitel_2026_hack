@@ -471,6 +471,14 @@ html { scroll-padding-top: 90px; }
 .admin-table th { color: var(--tertiary); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
 .admin-table input { width: 80px; height: 34px; }
 .admin-table a { color: var(--cyan); }
+.admin-problem { display: grid; min-width: 180px; max-width: 280px; gap: 3px; white-space: normal; }
+.admin-problem strong { color: #b7f6fb; font-size: 10px; }
+.admin-problem small { color: #8da6b8; font-size: 9px; line-height: 1.4; }
+.admin-data-error { margin: 0 0 14px; padding: 11px 13px; border: 1px solid rgba(255,92,128,.24); border-radius: 9px; background: rgba(255,92,128,.06); color: #ffb2c1; font-size: 11px; line-height: 1.5; }
+.problem-results-heading > span:last-child { color: var(--cyan); }
+.announcement-empty-state { display: grid; align-content: center; min-height: 120px; padding: 18px; }
+.announcement-empty-state h3 { margin: 0; color: #dcebf3; font-size: 11px; }
+.announcement-empty-state p { margin: 5px 0 0; color: #829bad; font-size: 9px; }
 
 
 /* ===== Dashboard sizing ===== */

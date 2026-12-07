@@ -65,7 +65,6 @@ export const problemStatements: ProblemStatement[] = [
       "Define a measurable indicator showing whether the solution is effective",
     ],
     technologies: ["Force or torque sensing", "Joint angle and velocity measurement", "Biomechanical modelling", "Embedded signal processing"],
-    illustrative: false,
   },
   {
     id: "PS-02",
@@ -87,7 +86,6 @@ export const problemStatements: ProblemStatement[] = [
       "Define a measurable indicator showing whether the solution is effective",
     ],
     technologies: ["Live speech capture and speaker separation", "Braille or vibrotactile output", "Real-time summarisation and prioritisation", "Accessible two-way input"],
-    illustrative: false,
   },
   {
     id: "PS-03",
@@ -109,7 +107,6 @@ export const problemStatements: ProblemStatement[] = [
       "Define a measurable indicator showing whether the solution is effective",
     ],
     technologies: ["Acoustic stimulus and microphone", "Signal averaging and noise rejection", "Low-cost embedded processing", "Probe design"],
-    illustrative: false,
   },
   {
     id: "PS-04",
@@ -131,7 +128,6 @@ export const problemStatements: ProblemStatement[] = [
       "Define a measurable indicator showing whether the solution is effective",
     ],
     technologies: ["Image rectification and computer vision", "Trace extraction and separation", "Calibration and error analysis", "Photo quality guidance"],
-    illustrative: false,
   },
 ];
 
