@@ -9,6 +9,10 @@ import { eventDetails, getDaysUntilEvent, getEventStatus } from "@/lib/event";
 
 const drivePattern = /^https:\/\/(drive|docs)\.google\.com\//;
 
+function firstRelation<T>(value: T | T[] | null | undefined): T | null {
+  return (Array.isArray(value) ? value[0] : value) ?? null;
+}
+
 export default async function DashboardPage() {
   const supabase = await createClient();
   const {
@@ -18,26 +22,16 @@ export default async function DashboardPage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, email, role")
+    .select("full_name, email, role, submissions(project_title, presentation_url), marks(round1, round2, total, published)")
     .eq("id", user.id)
+    .eq("marks.published", true)
     .single();
 
   // Admins go straight to the marks page
   if (profile?.role === "admin") redirect("/admin");
 
-  const [{ data: submission }, { data: mark }] = await Promise.all([
-    supabase
-      .from("submissions")
-      .select("project_title, presentation_url")
-      .eq("user_id", user.id)
-      .maybeSingle(),
-    supabase
-      .from("marks")
-      .select("round1, round2, total")
-      .eq("user_id", user.id)
-      .eq("published", true)
-      .maybeSingle(),
-  ]);
+  const submission = firstRelation(profile?.submissions);
+  const mark = firstRelation(profile?.marks);
 
   const days = getDaysUntilEvent();
   const status = getEventStatus();
