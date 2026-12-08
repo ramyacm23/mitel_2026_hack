@@ -70,7 +70,6 @@ export function SubmissionForm() {
   return (
     <div className="submission-layout">
       <div className="submission-form-column">
-        <Card className="submission-team-card"><div className="submission-team-icon"><CircleAlert size={17} /></div><div><span className="meta-kicker">TEAM INFORMATION</span><h2>Team details are a placeholder</h2><p>Team registration is not connected in this phase. Team information can be linked here in Phase 2.</p></div><Badge tone="muted">Not connected</Badge></Card>
         <Card className="submission-form-card"><div className="submission-form-heading"><span className="submission-form-icon"><FileUp size={18} /></span><div><span className="meta-kicker">PRESENTATION DETAILS</span><h2>Submit your presentation</h2></div></div>
           {loading ? <p className="section-copy">Loading your submission…</p> : (
           <form className="submission-form" onSubmit={onSubmit} noValidate>
