@@ -4,13 +4,18 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { saveMarks, publishAllMarks } from "@/app/admin/actions";
 import { LogoutButton } from "@/components/admin/logout-button";
-import { getProblem } from "@/lib/mock-data";
+import { ProblemOverride } from "@/components/admin/problem-override";
 
 export type AdminRow = {
   id: string;
   full_name: string | null;
   email: string | null;
-  submissions: { project_title: string | null; problem_id: string | null; presentation_url: string | null } | null;
+  submissions: {
+    project_title: string | null;
+    problem_id: string | null;
+    assigned_problem_id: string | null;
+    presentation_url: string | null;
+  } | null;
   marks: { round1: number | null; round2: number | null; published: boolean } | null;
 };
 
@@ -94,7 +99,6 @@ export function MarksTable({ rows, dataError }: { rows: AdminRow[]; dataError?: 
               const mark = row.marks;
               const draft = drafts[row.id] ?? { round1: "", round2: "" };
               const total = (parseMark(draft.round1) ?? 0) + (parseMark(draft.round2) ?? 0);
-              const problem = submission?.problem_id ? getProblem(submission.problem_id) : undefined;
               const hasMarks = draft.round1 !== "" || draft.round2 !== "";
 
               return (
@@ -102,7 +106,11 @@ export function MarksTable({ rows, dataError }: { rows: AdminRow[]; dataError?: 
                   <td>{row.full_name ?? "-"}</td>
                   <td>{row.email ?? "-"}</td>
                   <td>
-                    {problem ? <span className="admin-problem" title={problem.title}><strong>{problem.id}</strong><small>{problem.title}</small></span> : submission?.problem_id ?? "-"}
+                    <ProblemOverride
+                      userId={row.id}
+                      chosenId={submission?.problem_id ?? null}
+                      assignedId={submission?.assigned_problem_id ?? null}
+                    />
                   </td>
                   <td>{submission?.project_title ?? "No submission"}</td>
                   <td>

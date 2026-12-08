@@ -1,5 +1,6 @@
 "use client";
 
+import { isSubmissionClosed } from "@/lib/deadline";
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -77,8 +78,8 @@ export function SubmissionForm() {
             <Field label="Project title" htmlFor="submission-title" error={errors.projectTitle?.message}><Input id="submission-title" placeholder="Enter your project title" aria-invalid={!!errors.projectTitle || undefined} {...register("projectTitle")} /></Field>
             <Field label="Presentation link" htmlFor="submission-url" hint="Paste a Google Drive or Google Slides link set to Anyone with the link can view." error={errors.presentationUrl?.message}><Input id="submission-url" type="url" placeholder="https://" aria-invalid={!!errors.presentationUrl || undefined} {...register("presentationUrl")} /></Field>
             <div className="link-permission-wrap"><label className="check-control link-permission"><input type="checkbox" {...register("permission")} /><span className="custom-check" /><span>I confirm that the presentation link is viewable by anyone with the link.</span></label>{errors.permission?.message ? <p className="field-error" role="alert">{errors.permission.message}</p> : null}</div>
-            <div className="submission-deadline-note"><span className="meta-kicker">SUBMISSION DEADLINE</span><strong>To be announced</strong><small>The deadline will be shared by the organisers.</small></div>
-            <Button type="submit" size="lg" className="submission-submit" disabled={isSubmitting}>{isSubmitting ? <>Saving <LoaderCircle size={16} className="animate-spin" /></> : <>{saved ? "Update submission" : "Submit presentation"} <Send size={15} /></>}</Button>
+            <div className="submission-deadline-note"><span className="meta-kicker">SUBMISSION DEADLINE</span><strong>10 December 2026, 12:00 midnight IST</strong></div>
+            <Button type="submit" size="lg" className="submission-submit" disabled={isSubmitting || isSubmissionClosed()}>{isSubmitting ? <>Saving <LoaderCircle size={16} className="animate-spin" /></> : <>{saved ? "Update submission" : "Submit presentation"} <Send size={15} /></>}</Button>
           </form>
           )}
         </Card>

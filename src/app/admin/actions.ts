@@ -66,3 +66,14 @@ export async function publishAllMarks(): Promise<ActionResult> {
   revalidatePath("/admin");
   return { ok: true, message: "All marks published." };
 }
+export async function assignProblem(userId: string, problemId: string | null): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("submissions")
+    .update({ assigned_problem_id: problemId })
+    .eq("user_id", userId);
+
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/admin");
+  return { ok: true, message: problemId ? "Problem reassigned." : "Reverted to participant's choice." };
+}
