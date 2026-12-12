@@ -44,6 +44,7 @@ The participant sidebar has four primary sections: Home, About & Announcements, 
 - Admins enable a category-specific toggle in `/admin` to unlock its publish and unpublish buttons. The hardware and software controls are independent and admin-only.
 - Each participant account can hold one problem choice. Per domain, hardware has 3 slots and both software briefs share 7 slots, for a domain cap of 10 and a total capacity of 50.
 - Supabase enforces these limits atomically through `choose_problem_statement`, including when multiple participants select at the same time.
+- Participants can delete their selected choice from the dashboard or its problem card. This releases the slot and removes the problem association from their saved presentation while keeping the presentation title and link.
 - The previous PPT evaluation prompts are no longer used in the participant flow. Announcements remain empty until organisers add them.
 - The existing presentation submission deadline is 10 December 2026 at midnight IST; server actions reject submissions after it.
 - The admin marks table accepts three rounds and calculates the displayed total from all three.

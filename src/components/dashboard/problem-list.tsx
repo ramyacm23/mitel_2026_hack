@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { ArrowUpRight, Check, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
 import { chooseProblemStatement } from "@/app/dashboard/problems/actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DeleteProblemChoiceButton } from "@/components/dashboard/delete-problem-choice-button";
 import { Input } from "@/components/ui/field";
 import { domains } from "@/lib/mock-data";
 import type { ProblemStatement } from "@/types";
@@ -72,16 +73,18 @@ export function ProblemList({
             const isFull = problemFull || domainFull;
             return (
               <Card className="problem-card" key={problem.id}>
-                <div className="problem-card-top"><Badge tone={problem.category === "hardware" ? "violet" : "cyan"}>{problem.category}</Badge>{problem.draft ? <Badge tone="muted">Draft brief</Badge> : null}<Badge tone="muted">{categoryCount} / {problem.categorySlotLimit} shared slots</Badge></div>
+                <div className="problem-card-top"><Badge tone={problem.category === "hardware" ? "violet" : "cyan"}>{problem.category}</Badge>{problem.draft ? <Badge tone="muted">Draft brief</Badge> : null}<Badge tone="muted">{categoryCount} / {problem.categorySlotLimit} {problem.category === "software" ? "shared slots" : "slots"}</Badge></div>
                 <p className="problem-domain-label">{domain?.title}</p>
                 <h2>{problem.title}</h2>
                 <p className="problem-summary">{problem.summary}</p>
                 <div className="problem-capacity-line">Domain capacity <strong>{domainCount} / 10</strong></div>
                 <div className="problem-card-bottom">
                   <Button asChild variant="outline" size="sm"><Link href={`/dashboard/problems/${problem.id}`}>View details <ArrowUpRight size={14} /></Link></Button>
-                  <Button type="button" size="sm" variant={isSelected ? "secondary" : "primary"} disabled={pending || isSelected || isFull} onClick={() => choose(problem.id)}>
-                    {isSelected ? <><Check size={14} /> Your choice</> : isFull ? "Full" : "Choose"}
-                  </Button>
+                  {isSelected ? <DeleteProblemChoiceButton disabled={pending} /> : (
+                    <Button type="button" size="sm" variant="primary" disabled={pending || isFull} onClick={() => choose(problem.id)}>
+                      {isFull ? "Full" : "Choose"}
+                    </Button>
+                  )}
                 </div>
               </Card>
             );

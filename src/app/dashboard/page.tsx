@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Activity, ArrowRight, Bell, CalendarDays, Check, CircleAlert, Clock3, FileUp, MapPin, Trophy } from "lucide-react";
 import { QuickLinkCard } from "@/components/dashboard/quick-link-card";
 import { StatCard } from "@/components/dashboard/stat-card";
+import { DeleteProblemChoiceButton } from "@/components/dashboard/delete-problem-choice-button";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { eventDetails, getDaysUntilEvent, getEventStatus } from "@/lib/event";
@@ -77,7 +78,10 @@ export default async function DashboardPage() {
             <span className="meta-kicker">PROBLEM STATEMENT SLOT</span>
             <h2>{selectedProblem ? "Your challenge choice" : "Choose an available challenge"}</h2>
           </div>
-          <Button asChild variant="outline" size="sm"><Link href="/dashboard/problems">{selectedProblem ? "View or change choice" : "Browse problem statements"} <ArrowRight size={14} /></Link></Button>
+          <div className="problem-choice-actions">
+            <Button asChild variant="outline" size="sm"><Link href="/dashboard/problems">{selectedProblem ? "View or change choice" : "Browse problem statements"} <ArrowRight size={14} /></Link></Button>
+            {selectedProblem ? <DeleteProblemChoiceButton /> : null}
+          </div>
         </div>
         {selectedProblem ? (
           <div className="submission-status-card">
