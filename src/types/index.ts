@@ -11,6 +11,10 @@ export type ProblemStatement = {
   id: string;
   title: string;
   domainId: string;
+  category: "hardware" | "software";
+  categorySlotLimit: 3 | 7;
+  readyToPublish: boolean;
+  draft: boolean;
   summary: string;
   background: string;
   description: string;

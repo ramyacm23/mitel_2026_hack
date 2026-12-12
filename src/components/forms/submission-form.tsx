@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -10,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input } from "@/components/ui/field";
-import { problemStatements } from "@/lib/mock-data";
+import type { ProblemStatement } from "@/types";
+import { getDomain } from "@/lib/mock-data";
 import { createClient } from "@/lib/supabase/client";
 import { submitPresentation } from "@/app/dashboard/submission/actions";
 
@@ -27,12 +29,12 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function SubmissionForm() {
+export function SubmissionForm({ selectedProblem }: { selectedProblem: ProblemStatement | null }) {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { problemId: "", projectTitle: "", presentationUrl: "", permission: false },
+    defaultValues: { problemId: selectedProblem?.id ?? "", projectTitle: "", presentationUrl: "", permission: false },
   });
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export function SubmissionForm() {
       .then(({ data }) => {
         if (data) {
           reset({
-            problemId: data.problem_id ?? "",
+            problemId: selectedProblem?.id ?? "",
             projectTitle: data.project_title ?? "",
             presentationUrl: data.presentation_url ?? "",
             permission: true,
@@ -69,16 +71,17 @@ export function SubmissionForm() {
   return (
     <div className="submission-layout">
       <div className="submission-form-column">
-        <Card className="submission-team-card"><div className="submission-team-icon"><CircleAlert size={17} /></div><div><span className="meta-kicker">TEAM INFORMATION</span><h2>Team details are a placeholder</h2><p>Team registration is not connected in this phase. Team information can be linked here in Phase 2.</p></div><Badge tone="muted">Not connected</Badge></Card>
+        <Card className="submission-team-card"><div className="submission-team-icon">{selectedProblem ? <Check size={17} /> : <CircleAlert size={17} />}</div><div><span className="meta-kicker">PROBLEM STATEMENT</span><h2>{selectedProblem?.title ?? "Choose a problem statement first"}</h2><p>{selectedProblem ? `${getDomain(selectedProblem.domainId)?.title ?? ""} · ${selectedProblem.category} choice saved to your participant account.` : "Open Problem Statements and choose an available published challenge before submitting."}</p></div><Badge tone={selectedProblem ? "green" : "muted"}>{selectedProblem ? "Selected" : "Required"}</Badge></Card>
+        {!selectedProblem ? <Button asChild variant="outline"><Link href="/dashboard/problems">Browse available problem statements</Link></Button> : null}
         <Card className="submission-form-card"><div className="submission-form-heading"><span className="submission-form-icon"><FileUp size={18} /></span><div><span className="meta-kicker">PRESENTATION DETAILS</span><h2>Submit your presentation</h2></div></div>
           {loading ? <p className="section-copy">Loading your submission…</p> : (
           <form className="submission-form" onSubmit={onSubmit} noValidate>
-            <Field label="Selected problem statement" htmlFor="submission-problem" error={errors.problemId?.message}><select id="submission-problem" className="field-control field-select" aria-invalid={!!errors.problemId || undefined} {...register("problemId")}><option value="">Select a problem statement</option>{problemStatements.map((problem) => <option value={problem.id} key={problem.id}>{problem.id} · {problem.title}</option>)}</select></Field>
+            <input type="hidden" {...register("problemId")} />
             <Field label="Project title" htmlFor="submission-title" error={errors.projectTitle?.message}><Input id="submission-title" placeholder="Enter your project title" aria-invalid={!!errors.projectTitle || undefined} {...register("projectTitle")} /></Field>
             <Field label="Presentation link" htmlFor="submission-url" hint="Paste a Google Drive or Google Slides link set to Anyone with the link can view." error={errors.presentationUrl?.message}><Input id="submission-url" type="url" placeholder="https://" aria-invalid={!!errors.presentationUrl || undefined} {...register("presentationUrl")} /></Field>
             <div className="link-permission-wrap"><label className="check-control link-permission"><input type="checkbox" {...register("permission")} /><span className="custom-check" /><span>I confirm that the presentation link is viewable by anyone with the link.</span></label>{errors.permission?.message ? <p className="field-error" role="alert">{errors.permission.message}</p> : null}</div>
             <div className="submission-deadline-note"><span className="meta-kicker">SUBMISSION DEADLINE</span><strong>To be announced</strong><small>The deadline will be shared by the organisers.</small></div>
-            <Button type="submit" size="lg" className="submission-submit" disabled={isSubmitting}>{isSubmitting ? <>Saving <LoaderCircle size={16} className="animate-spin" /></> : <>{saved ? "Update submission" : "Submit presentation"} <Send size={15} /></>}</Button>
+            <Button type="submit" size="lg" className="submission-submit" disabled={isSubmitting || !selectedProblem}>{isSubmitting ? <>Saving <LoaderCircle size={16} className="animate-spin" /></> : <>{saved ? "Update submission" : "Submit presentation"} <Send size={15} /></>}</Button>
           </form>
           )}
         </Card>

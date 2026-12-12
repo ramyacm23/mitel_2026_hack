@@ -6,6 +6,7 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { eventDetails, getDaysUntilEvent, getEventStatus } from "@/lib/event";
+import { getDomain, getProblem } from "@/lib/mock-data";
 
 const drivePattern = /^https:\/\/(drive|docs)\.google\.com\//;
 
@@ -20,18 +21,23 @@ export default async function DashboardPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, email, role, submissions(project_title, presentation_url), marks(round1, round2, total, published)")
-    .eq("id", user.id)
-    .eq("marks.published", true)
-    .single();
+  const [{ data: profile }, { data: assignment }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("full_name, email, role, submissions(project_title, presentation_url), marks(round1, round2, total, published)")
+      .eq("id", user.id)
+      .eq("marks.published", true)
+      .single(),
+    supabase.from("problem_assignments").select("problem_id").eq("user_id", user.id).maybeSingle(),
+  ]);
 
   // Admins go straight to the marks page
   if (profile?.role === "admin") redirect("/admin");
 
   const submission = firstRelation(profile?.submissions);
   const mark = firstRelation(profile?.marks);
+  const selectedProblem = assignment?.problem_id ? getProblem(assignment.problem_id) : undefined;
+  const selectedDomain = selectedProblem ? getDomain(selectedProblem.domainId) : undefined;
 
   const days = getDaysUntilEvent();
   const status = getEventStatus();
@@ -63,6 +69,24 @@ export default async function DashboardPage() {
           accent="gold"
         />
       </div>
+
+      <section className="dashboard-section-block participant-choice-card">
+        <div className="dashboard-section-heading">
+          <div>
+            <span className="meta-kicker">PROBLEM STATEMENT SLOT</span>
+            <h2>{selectedProblem ? "Your challenge choice" : "Choose an available challenge"}</h2>
+          </div>
+          <Button asChild variant="outline" size="sm"><Link href="/dashboard/problems">{selectedProblem ? "View or change choice" : "Browse problem statements"} <ArrowRight size={14} /></Link></Button>
+        </div>
+        {selectedProblem ? (
+          <div className="submission-status-card">
+            <div className="submission-status-icon"><Check size={18} /></div>
+            <div><h3>{selectedProblem.title}</h3><p>{selectedDomain?.title} · {selectedProblem.category} · {selectedProblem.category === "hardware" ? "3 hardware slots in this domain" : "7 software slots shared across both briefs in this domain"}</p></div>
+          </div>
+        ) : (
+          <p className="section-copy">One published problem statement can be selected per participant. Each domain has 3 hardware slots and 7 software slots shared across its two software briefs.</p>
+        )}
+      </section>
 
       <section className="dashboard-section-block">
         <div className="dashboard-section-heading">

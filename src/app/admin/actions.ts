@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { problemStatements } from "@/lib/mock-data";
+import { canPublishCategory, type ProblemCategory } from "@/lib/problem-schedule";
 
 type ActionResult = { ok: boolean; message: string };
 
@@ -65,4 +67,43 @@ export async function publishAllMarks(): Promise<ActionResult> {
   if (error) return { ok: false, message: error.message };
   revalidatePath("/admin");
   return { ok: true, message: "All marks published." };
+}
+
+export async function publishProblemCategory(category: ProblemCategory): Promise<ActionResult> {
+  if (category !== "hardware" && category !== "software") {
+    return { ok: false, message: "Choose a valid problem statement category." };
+  }
+
+  const supabase = await getAdminClient();
+  if (!supabase) return { ok: false, message: "Only signed-in admins can publish problem statements." };
+
+  if (!canPublishCategory(category)) {
+    return {
+      ok: false,
+      message: category === "hardware"
+        ? "Hardware problem statements can be published from 13 December 2026, 12:00 AM IST."
+        : "Software problem statements can be published from 14 December 2026, 12:00 AM IST.",
+    };
+  }
+
+  const categoryProblems = problemStatements.filter((problem) => problem.category === category);
+  if (!categoryProblems.length || categoryProblems.some((problem) => !problem.readyToPublish)) {
+    return {
+      ok: false,
+      message: `Add and mark all ${categoryProblems.length || 5} ${category} problem statements ready in src/lib/mock-data.ts before publishing.`,
+    };
+  }
+
+  const { error } = await supabase
+    .from("problem_publications")
+    .update({ published_at: new Date().toISOString() })
+    .eq("category", category)
+    .is("published_at", null);
+
+  if (error) return { ok: false, message: error.message };
+
+  revalidatePath("/admin");
+  revalidatePath("/dashboard/problems");
+  revalidatePath("/dashboard/problems/[id]", "page");
+  return { ok: true, message: `All ${category} problem statements are now published.` };
 }

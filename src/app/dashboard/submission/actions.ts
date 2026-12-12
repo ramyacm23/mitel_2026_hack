@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { getProblem } from "@/lib/mock-data";
 
 const submissionInput = z.object({
   problemId: z.string().min(1, "Select a problem statement."),
@@ -32,6 +33,20 @@ export async function submitPresentation(input: {
   } = await supabase.auth.getUser();
   if (!user) {
     return { ok: false, message: "Your session has ended. Please log in again." };
+  }
+
+  const problem = getProblem(parsed.data.problemId);
+  if (!problem?.readyToPublish) {
+    return { ok: false, message: "Choose a published problem statement before submitting." };
+  }
+
+  const { data: assignment } = await supabase
+    .from("problem_assignments")
+    .select("problem_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (assignment?.problem_id !== parsed.data.problemId) {
+    return { ok: false, message: "Your submission must match your current problem statement choice." };
   }
 
   const { error } = await supabase.from("submissions").upsert(

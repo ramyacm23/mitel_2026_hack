@@ -1,17 +1,13 @@
 # Health Tech-A-Thon 2026
 
-Phase 1 frontend foundation for the 24-hour Health Tech-A-Thon at Vellore Institute of Technology, Chennai. The interface follows the supplied event poster: deep navy surfaces, cyan ECG and circuit details, outlined panels, and restrained domain accent colors. The original poster is preserved at `public/mitel_theme.jpeg` and shown on the public landing page.
+Participant and admin portal for the 24-hour Health Tech-A-Thon at Vellore Institute of Technology, Chennai. The interface follows the supplied event poster: deep navy surfaces, cyan ECG and circuit details, outlined panels, and restrained domain accent colors. The original poster is preserved at `public/mitel_theme.jpeg` and shown on the public landing page.
 
 ## Technology
 
 - Next.js App Router, React and TypeScript
 - Tailwind CSS 4 with shared CSS design tokens
-- shadcn/ui-compatible local components (`components.json`, Radix Slot, CVA, `cn` utility)
-- Lucide React icons and Framer Motion reveal animations
-- React Hook Form and Zod validation
-- Sonner toast notifications
-
-Dependencies are pinned in `package.json` and `package-lock.json` after installation.
+- Supabase Auth, Postgres and Row Level Security
+- Lucide React icons, React Hook Form, Zod and Sonner
 
 ## Run locally
 
@@ -24,41 +20,36 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-Optional checks:
-
-```bash
-npm run typecheck
-npm run lint
-npm run build
-npm run start
-```
-
-`.env.example` reserves the public Supabase URL and anon key for Phase 2. No backend credentials are needed for this frontend phase. Copy it to `.env.local` only when preparing the future integration; authentication, database, Microsoft Graph and Excel sync are not implemented here.
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` and in the Vercel project environment. Apply the SQL files in `supabase/migrations/` to the Supabase project before using the problem selection and publication flows. Vercel deployment is managed separately.
 
 ## Routes
 
 | Route | Experience |
 | --- | --- |
-| `/` | Public event landing page, five domains, event overview, highlights, timeline, coordinators and poster |
-| `/login` | Validated demo sign-in with show/hide password and remember-me behavior |
-| `/register` | Validated demo participant profile form |
-| `/dashboard` | Participant portal summary, profile, event status, countdown, announcements and quick access |
-| `/dashboard/home` | Participant event overview, domains, timeline and latest announcement |
-| `/dashboard/about` | Event details, organisers, coordinators and sample announcements |
-| `/dashboard/problems` | Searchable, filterable illustrative prompts across all five domains |
-| `/dashboard/problems/[id]` | Detailed illustrative prompt view |
-| `/dashboard/submission` | Validated, non-persistent presentation submission |
-| `/admin` | Separate placeholder layout for a future admin experience; no admin controls or participant navigation |
+| `/` | Public event landing page, five domains, event overview, timeline, coordinators and poster |
+| `/login` | Supabase Auth sign-in |
+| `/register` | Participant registration |
+| `/dashboard` | Participant summary, selected problem, event status, announcements and quick access |
+| `/dashboard/about` | Event details, organisers, coordinators and announcements |
+| `/dashboard/problems` | Published problem statements, capacity counts and participant choice |
+| `/dashboard/problems/[id]` | Detailed view of a published problem statement |
+| `/dashboard/submission` | Presentation submission tied to the participant's selected problem |
+| `/admin` | Admin-only publication controls, capacity overview and marks management |
 
-The participant sidebar has exactly four primary sections: Home, About & Announcements, Problem Statements, and PPT Submission.
+The participant sidebar has four primary sections: Home, About & Announcements, Problem Statements, and PPT Submission.
 
-## Demo behavior
+## Problem statement slots and publication
 
-- Login and registration are mock flows. They do not authenticate or create participant records. Demo profile state is isolated in `src/lib/mock-auth.ts` so Supabase Auth can replace it later.
-- Problem statements and announcements are isolated in `src/lib/mock-data.ts`. Problem prompts are labeled illustrative and are not official released challenges; announcement dates remain placeholders.
-- Submission validation runs in the browser. A valid submission only shows a demo response and does not persist or send the form data.
-- No registration deadline or submission deadline has been added. Submission deadline is shown as “To be announced.”
-- Coordinator names and student phone numbers are transcribed from the supplied event poster. No faculty phone numbers or contact details are inferred.
+- The 15 draft prompts are hardcoded in `src/lib/mock-data.ts`: one hardware and two software briefs in each of the five domains. Edit these prompts there before release.
+- Admins can publish all hardware briefs starting 13 December 2026 and all software briefs starting 14 December 2026 (IST). Publishing is a manual action in `/admin`.
+- Each participant account can hold one problem choice. Per domain, hardware has 3 slots and both software briefs share 7 slots, for a domain cap of 10 and a total capacity of 50.
+- Supabase enforces these limits atomically through `choose_problem_statement`, including when multiple participants select at the same time.
+- The previous PPT evaluation prompts are no longer used in the participant flow. Announcements remain empty until organisers add them.
+- The presentation submission deadline is shown as “To be announced.”
+
+## Supabase setup
+
+Apply `supabase/migrations/20261212000000_problem_statement_slots.sql` after the existing admin policies. It creates publication and assignment tables, seeds the 15 stable problem IDs, applies row-level security, and adds the atomic choice and capacity functions. Keep the IDs in the migration aligned with the hardcoded prompts in `src/lib/mock-data.ts`.
 
 ## Project structure
 
@@ -66,23 +57,12 @@ The participant sidebar has exactly four primary sections: Home, About & Announc
 public/
   mitel_theme.jpeg
 src/
-  app/                  App Router pages and layouts
-    admin/              Separate future admin placeholder
-    dashboard/          Participant portal and dashboard routes
-    login/               Demo login route
-    register/            Demo registration route
-  components/
-    dashboard/           Participant navigation and page components
-    forms/               Auth and submission forms
-    landing/             Public event page sections
-    layout/              Public header, footer and layout
-    ui/                  Shared shadcn/ui-style primitives
-  config/                Site and organiser details
-  hooks/                 Demo user hook
-  lib/                   Event data, validation and isolated mock data/session
-  types/                 Shared TypeScript domain types
+  app/                  App Router pages and actions
+    admin/              Admin publication controls and marks management
+    dashboard/          Participant portal, problem selection and submissions
+  components/           Dashboard, admin, layout, form and UI components
+  lib/                  Event data, hardcoded problem briefs and Supabase clients
+  types/                Shared TypeScript types
+supabase/
+  migrations/           Database policies and problem slot schema
 ```
-
-## Phase 2 integration boundary
-
-Replace the demo session functions in `src/lib/mock-auth.ts` with Supabase Auth, move the isolated data in `src/lib/mock-data.ts` behind typed data-access functions, and connect validated submission handling to Supabase with Row Level Security. Keep any Microsoft Graph credentials server-only. This repository currently contains no database client or fake backend adapter.

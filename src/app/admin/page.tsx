@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { MarksTable, type AdminRow } from "@/components/admin/marks-table";
+import { ProblemPublishingPanel } from "@/components/admin/problem-publishing-panel";
 
 export default async function AdminPage() {
   const supabase = await createClient();
@@ -18,6 +19,11 @@ export default async function AdminPage() {
     .select("id, full_name, email")
     .eq("role", "student")
     .order("full_name");
+
+  const [publicationsResult, assignmentsResult] = await Promise.all([
+    supabase.from("problem_publications").select("problem_id, domain_id, category, publish_after, published_at"),
+    supabase.from("problem_assignments").select("user_id, problem_id"),
+  ]);
 
   const participantIds = (participants ?? []).map((participant) => participant.id);
   let submissions: {
@@ -49,12 +55,25 @@ export default async function AdminPage() {
 
   const submissionByUser = new Map(submissions.map((submission) => [submission.user_id, submission]));
   const marksByUser = new Map(marks.map((mark) => [mark.user_id, mark]));
+  const assignmentByUser = new Map((assignmentsResult.data ?? []).map((assignment) => [assignment.user_id, assignment]));
   const rows: AdminRow[] = (participants ?? []).map((participant) => ({
     ...participant,
     submissions: submissionByUser.get(participant.id) ?? null,
     marks: marksByUser.get(participant.id) ?? null,
+    assignment: assignmentByUser.get(participant.id) ?? null,
   }));
   const dataError = [participantsError?.message, submissionError, marksError].filter(Boolean).join(" ");
+  const problemDataError = [publicationsResult.error?.message, assignmentsResult.error?.message].filter(Boolean).join(" ");
 
-  return <MarksTable rows={rows} dataError={dataError || null} />;
+  return (
+    <>
+      <ProblemPublishingPanel
+        publications={publicationsResult.data ?? []}
+        assignments={assignmentsResult.data ?? []}
+        dataError={problemDataError || null}
+        now={new Date().toISOString()}
+      />
+      <MarksTable rows={rows} dataError={dataError || null} />
+    </>
+  );
 }
