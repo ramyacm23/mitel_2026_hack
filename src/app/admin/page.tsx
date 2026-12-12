@@ -20,9 +20,10 @@ export default async function AdminPage() {
     .eq("role", "student")
     .order("full_name");
 
-  const [publicationsResult, assignmentsResult] = await Promise.all([
-    supabase.from("problem_publications").select("problem_id, domain_id, category, publish_after, published_at"),
+  const [publicationsResult, assignmentsResult, controlsResult] = await Promise.all([
+    supabase.from("problem_publications").select("problem_id, domain_id, category, published_at"),
     supabase.from("problem_assignments").select("user_id, problem_id"),
+    supabase.from("problem_category_controls").select("category, enabled"),
   ]);
 
   const participantIds = (participants ?? []).map((participant) => participant.id);
@@ -33,7 +34,7 @@ export default async function AdminPage() {
     assigned_problem_id: string | null;
     presentation_url: string | null;
   }[] = [];
-  let marks: { user_id: string; round1: number | null; round2: number | null; published: boolean }[] = [];
+  let marks: { user_id: string; round1: number | null; round2: number | null; round3: number | null; published: boolean }[] = [];
   let submissionError: string | null = null;
   let marksError: string | null = null;
 
@@ -45,7 +46,7 @@ export default async function AdminPage() {
         .in("user_id", participantIds),
       supabase
         .from("marks")
-        .select("user_id, round1, round2, published")
+        .select("user_id, round1, round2, round3, published")
         .in("user_id", participantIds),
     ]);
     submissions = submissionResult.data ?? [];
@@ -64,15 +65,15 @@ export default async function AdminPage() {
     assignment: assignmentByUser.get(participant.id) ?? null,
   }));
   const dataError = [participantsError?.message, submissionError, marksError].filter(Boolean).join(" ");
-  const problemDataError = [publicationsResult.error?.message, assignmentsResult.error?.message].filter(Boolean).join(" ");
+  const problemDataError = [publicationsResult.error?.message, assignmentsResult.error?.message, controlsResult.error?.message].filter(Boolean).join(" ");
 
   return (
     <>
       <ProblemPublishingPanel
         publications={publicationsResult.data ?? []}
         assignments={assignmentsResult.data ?? []}
+        controls={controlsResult.data ?? []}
         dataError={problemDataError || null}
-        now={new Date().toISOString()}
       />
       <MarksTable rows={rows} dataError={dataError || null} />
     </>

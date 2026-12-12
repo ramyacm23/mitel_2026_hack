@@ -24,7 +24,7 @@ export default async function DashboardPage() {
   const [{ data: profile }, { data: assignment }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name, email, role, submissions(project_title, presentation_url), marks(round1, round2, total, published)")
+      .select("full_name, email, role, submissions(project_title, presentation_url), marks(round1, round2, round3, published)")
       .eq("id", user.id)
       .eq("marks.published", true)
       .single(),
@@ -36,6 +36,7 @@ export default async function DashboardPage() {
 
   const submission = firstRelation(profile?.submissions);
   const mark = firstRelation(profile?.marks);
+  const totalMarks = mark ? (mark.round1 ?? 0) + (mark.round2 ?? 0) + (mark.round3 ?? 0) : null;
   const selectedProblem = assignment?.problem_id ? getProblem(assignment.problem_id) : undefined;
   const selectedDomain = selectedProblem ? getDomain(selectedProblem.domainId) : undefined;
 
@@ -63,8 +64,8 @@ export default async function DashboardPage() {
         <StatCard label="VENUE" value={eventDetails.venue} detail="VIT Chennai" icon={MapPin} accent="green" />
         <StatCard
           label="YOUR MARKS"
-          value={mark ? `${mark.total ?? 0}` : "Not released"}
-          detail={mark ? `Round 1: ${mark.round1 ?? "-"} · Round 2: ${mark.round2 ?? "-"}` : "Published by the organisers"}
+          value={mark ? `${totalMarks ?? 0}` : "Not released"}
+          detail={mark ? `R1: ${mark.round1 ?? "-"} · R2: ${mark.round2 ?? "-"} · R3: ${mark.round3 ?? "-"}` : "Published by the organisers"}
           icon={Trophy}
           accent="gold"
         />

@@ -41,15 +41,16 @@ The participant sidebar has four primary sections: Home, About & Announcements, 
 ## Problem statement slots and publication
 
 - The 15 draft prompts are hardcoded in `src/lib/mock-data.ts`: one hardware and two software briefs in each of the five domains. Edit these prompts there before release.
-- Admins can publish all hardware briefs starting 13 December 2026 and all software briefs starting 14 December 2026 (IST). Publishing is a manual action in `/admin`.
+- Admins enable a category-specific toggle in `/admin` to unlock its publish and unpublish buttons. The hardware and software controls are independent and admin-only.
 - Each participant account can hold one problem choice. Per domain, hardware has 3 slots and both software briefs share 7 slots, for a domain cap of 10 and a total capacity of 50.
 - Supabase enforces these limits atomically through `choose_problem_statement`, including when multiple participants select at the same time.
 - The previous PPT evaluation prompts are no longer used in the participant flow. Announcements remain empty until organisers add them.
 - The existing presentation submission deadline is 10 December 2026 at midnight IST; server actions reject submissions after it.
+- The admin marks table accepts three rounds and calculates the displayed total from all three.
 
 ## Supabase setup
 
-Apply `supabase/migrations/20261212000000_problem_statement_slots.sql` after the existing admin policies. It creates publication and assignment tables, seeds the 15 stable problem IDs, applies row-level security, and adds the atomic choice and capacity functions. It also enables the existing admin judging override on submissions. Keep the IDs in the migration aligned with the hardcoded prompts in `src/lib/mock-data.ts`.
+Apply the migrations in `supabase/migrations/` after the existing admin policies. They create publication and assignment tables, seed the 15 stable problem IDs, apply row-level security, add the atomic choice and capacity functions, and create the admin publication toggles. They also enable the existing admin judging override and add Round 3 marks. Keep the IDs in the migration aligned with the hardcoded prompts in `src/lib/mock-data.ts`.
 
 ## Project structure
 

@@ -7,11 +7,13 @@ export type Domain = {
   icon: "hospital" | "patient" | "monitor" | "public" | "medication";
 };
 
+export type ProblemCategory = "hardware" | "software";
+
 export type ProblemStatement = {
   id: string;
   title: string;
   domainId: string;
-  category: "hardware" | "software";
+  category: ProblemCategory;
   categorySlotLimit: 3 | 7;
   readyToPublish: boolean;
   draft: boolean;

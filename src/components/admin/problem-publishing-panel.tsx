@@ -2,37 +2,37 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { CalendarClock, Check, LockKeyhole, RadioTower } from "lucide-react";
-import { publishProblemCategory } from "@/app/admin/actions";
+import { Check, LockKeyhole, RadioTower } from "lucide-react";
+import { setProblemCategoryControls, setProblemCategoryPublished } from "@/app/admin/actions";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { domains, problemStatements } from "@/lib/mock-data";
-import { formatProblemRelease, problemReleaseAt, type ProblemCategory } from "@/lib/problem-schedule";
+import type { ProblemCategory } from "@/types";
 
 type Publication = {
   problem_id: string;
   domain_id: string;
   category: ProblemCategory;
-  publish_after: string;
   published_at: string | null;
 };
 
 type Assignment = { problem_id: string };
+type CategoryControl = { category: ProblemCategory; enabled: boolean };
 
 export function ProblemPublishingPanel({
   publications,
   assignments,
+  controls,
   dataError,
-  now,
 }: {
   publications: Publication[];
   assignments: Assignment[];
+  controls: CategoryControl[];
   dataError?: string | null;
-  now: string;
 }) {
   const [pending, startTransition] = useTransition();
-  const currentTime = new Date(now).getTime();
   const publicationById = new Map(publications.map((publication) => [publication.problem_id, publication]));
+  const controlsByCategory = new Map(controls.map((control) => [control.category, control.enabled]));
   const selectedCounts = new Map<string, number>();
   for (const assignment of assignments) {
     selectedCounts.set(assignment.problem_id, (selectedCounts.get(assignment.problem_id) ?? 0) + 1);
@@ -41,42 +41,73 @@ export function ProblemPublishingPanel({
     hardware: problemStatements.filter((problem) => problem.category === "hardware").every((problem) => problem.readyToPublish),
     software: problemStatements.filter((problem) => problem.category === "software").every((problem) => problem.readyToPublish),
   };
-  const published = {
-    hardware: publications.some((publication) => publication.category === "hardware" && publication.published_at),
-    software: publications.some((publication) => publication.category === "software" && publication.published_at),
-  };
 
-  function publish(category: ProblemCategory) {
+  function toggleControls(category: ProblemCategory) {
+    const enabled = controlsByCategory.get(category) ?? false;
     startTransition(async () => {
-      const result = await publishProblemCategory(category);
+      const result = await setProblemCategoryControls(category, !enabled);
+      if (result.ok) toast.success(result.message);
+      else toast.error(result.message);
+    });
+  }
+
+  function setPublished(category: ProblemCategory, published: boolean) {
+    startTransition(async () => {
+      const result = await setProblemCategoryPublished(category, published);
       if (result.ok) toast.success(result.message);
       else toast.error(result.message);
     });
   }
 
   function categoryControl(category: ProblemCategory) {
-    const release = new Date(problemReleaseAt[category]).getTime();
-    const isOpen = currentTime >= release;
-    const isPublished = published[category];
+    const categoryProblems = problemStatements.filter((problem) => problem.category === category);
+    const publishedCount = categoryProblems.filter((problem) => Boolean(publicationById.get(problem.id)?.published_at)).length;
+    const isPublished = categoryProblems.length > 0 && publishedCount === categoryProblems.length;
+    const hasPublished = publishedCount > 0;
+    const isPartiallyPublished = publishedCount > 0 && !isPublished;
+    const isEnabled = controlsByCategory.get(category) ?? false;
     const isReady = ready[category];
     const label = category === "hardware" ? "Hardware" : "Software";
-    const count = problemStatements.filter((problem) => problem.category === category).length;
 
     return (
       <div className="admin-publish-control" key={category}>
-        <div>
+        <div className="admin-publish-control-copy">
           <strong>{label} problem statements</strong>
-          <span>{isPublished ? "Published to participants" : `Release opens ${formatProblemRelease(category)}`}</span>
-          {!isReady && !isPublished ? <small>{count} draft slots need content in src/lib/mock-data.ts.</small> : null}
+          <span>{isPublished ? "Published to participants" : isPartiallyPublished ? `${publishedCount} of ${categoryProblems.length} statements published` : "Not published"}</span>
+          {!isReady && !isPublished ? <small>{categoryProblems.length} draft slots need content in src/lib/mock-data.ts.</small> : null}
+          <div className="admin-publish-toggle-row">
+            <button
+              type="button"
+              className={isEnabled ? "admin-publish-toggle enabled" : "admin-publish-toggle"}
+              role="switch"
+              aria-checked={isEnabled}
+              aria-label={`${isEnabled ? "Disable" : "Enable"} ${label.toLowerCase()} publish controls`}
+              onClick={() => toggleControls(category)}
+              disabled={pending || !!dataError}
+            >
+              <span />
+            </button>
+            <span>{isEnabled ? "Publish controls enabled" : "Publish controls locked"}</span>
+          </div>
         </div>
-        <button
-          type="button"
-          className="button"
-          onClick={() => publish(category)}
-          disabled={pending || isPublished || !isOpen || !isReady || !!dataError}
-        >
-          {isPublished ? <><Check size={14} /> Published</> : isReady && isOpen ? <><RadioTower size={14} /> Publish all {label.toLowerCase()}</> : <><LockKeyhole size={14} /> {isOpen ? "Drafts not ready" : "Scheduled"}</>}
-        </button>
+        <div className="admin-publish-actions">
+          <button
+            type="button"
+            className="button"
+            onClick={() => setPublished(category, true)}
+            disabled={pending || !!dataError || !isEnabled || !isReady || isPublished}
+          >
+            <RadioTower size={14} /> Publish {label.toLowerCase()}
+          </button>
+          <button
+            type="button"
+            className="button admin-publish-unpublish"
+            onClick={() => setPublished(category, false)}
+            disabled={pending || !!dataError || !isEnabled || !hasPublished}
+          >
+            <Check size={14} /> Unpublish {label.toLowerCase()}
+          </button>
+        </div>
       </div>
     );
   }
@@ -89,7 +120,7 @@ export function ProblemPublishingPanel({
           <h1>Publish and manage slots</h1>
           <p className="admin-page-description">Five domains · 10 participants per domain · 50 total places</p>
         </div>
-        <Badge tone="cyan"><CalendarClock size={13} /> Release schedule · IST</Badge>
+        <Badge tone="cyan"><LockKeyhole size={13} /> Admin controlled</Badge>
       </div>
 
       {dataError ? <p className="admin-data-error" role="alert">Problem statement data could not be loaded: {dataError}</p> : null}
@@ -98,7 +129,7 @@ export function ProblemPublishingPanel({
         <div className="admin-publish-heading">
           <span className="meta-kicker">ADMIN ONLY</span>
           <h2>Publication controls</h2>
-          <p>Hardware publication opens 13 December; both software statements per domain open 14 December. The 15 hardcoded briefs are drafts in src/lib/mock-data.ts. Review and edit them before publishing; publication is a manual admin action.</p>
+          <p>Enable a category toggle to unlock its publish or unpublish button. Hardware controls the five hardware briefs; software controls both software briefs in all five domains.</p>
         </div>
         <div className="admin-publish-controls">{categoryControl("hardware")}{categoryControl("software")}</div>
       </Card>

@@ -13,10 +13,10 @@ export type AdminRow = {
   email: string | null;
   submissions: { project_title: string | null; problem_id: string | null; assigned_problem_id: string | null; presentation_url: string | null } | null;
   assignment: { problem_id: string } | null;
-  marks: { round1: number | null; round2: number | null; published: boolean } | null;
+  marks: { round1: number | null; round2: number | null; round3: number | null; published: boolean } | null;
 };
 
-type Draft = { round1: string; round2: string };
+type Draft = { round1: string; round2: string; round3: string };
 
 function parseMark(value: string): number | null {
   return value.trim() === "" ? null : Number(value);
@@ -30,6 +30,7 @@ export function MarksTable({ rows, dataError }: { rows: AdminRow[]; dataError?: 
         {
           round1: row.marks?.round1?.toString() ?? "",
           round2: row.marks?.round2?.toString() ?? "",
+          round3: row.marks?.round3?.toString() ?? "",
         },
       ])
     )
@@ -41,9 +42,9 @@ export function MarksTable({ rows, dataError }: { rows: AdminRow[]; dataError?: 
   }
 
   function save(id: string) {
-    const draft = drafts[id] ?? { round1: "", round2: "" };
+    const draft = drafts[id] ?? { round1: "", round2: "", round3: "" };
     startTransition(async () => {
-      const result = await saveMarks(id, parseMark(draft.round1), parseMark(draft.round2));
+      const result = await saveMarks(id, parseMark(draft.round1), parseMark(draft.round2), parseMark(draft.round3));
       if (result.ok) toast.success(result.message);
       else toast.error(result.message);
     });
@@ -85,6 +86,7 @@ export function MarksTable({ rows, dataError }: { rows: AdminRow[]; dataError?: 
               <th>Link</th>
               <th>Round 1</th>
               <th>Round 2</th>
+              <th>Round 3</th>
               <th>Total</th>
               <th>Status</th>
               <th></th>
@@ -94,11 +96,11 @@ export function MarksTable({ rows, dataError }: { rows: AdminRow[]; dataError?: 
             {rows.map((row) => {
               const submission = row.submissions;
               const mark = row.marks;
-              const draft = drafts[row.id] ?? { round1: "", round2: "" };
-              const total = (parseMark(draft.round1) ?? 0) + (parseMark(draft.round2) ?? 0);
+              const draft = drafts[row.id] ?? { round1: "", round2: "", round3: "" };
+              const total = (parseMark(draft.round1) ?? 0) + (parseMark(draft.round2) ?? 0) + (parseMark(draft.round3) ?? 0);
               const chosenProblemId = row.assignment?.problem_id ?? submission?.problem_id ?? null;
               const chosenProblem = chosenProblemId ? getProblem(chosenProblemId) : undefined;
-              const hasMarks = draft.round1 !== "" || draft.round2 !== "";
+              const hasMarks = draft.round1 !== "" || draft.round2 !== "" || draft.round3 !== "";
 
               return (
                 <tr key={row.id}>
@@ -141,6 +143,16 @@ export function MarksTable({ rows, dataError }: { rows: AdminRow[]; dataError?: 
                       max={100}
                       value={draft.round2}
                       onChange={(e) => updateDraft(row.id, "round2", e.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="field-control"
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={draft.round3}
+                      onChange={(e) => updateDraft(row.id, "round3", e.target.value)}
                     />
                   </td>
                   <td>{hasMarks ? total : "—"}</td>

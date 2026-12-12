@@ -91,7 +91,7 @@ export function ProblemList({
         <Card className="empty-state">
           <span className="empty-state-icon"><Search size={19} /></span>
           <h2>{dataError ? "Problem statements unavailable" : problems.length ? "No matching problem statements" : "Problem statements will appear here"}</h2>
-          <p>{dataError ? "The organisers may need to apply the Supabase slot migration." : problems.length ? "Try another search or clear the domain filter." : "The organisers will publish hardware challenges on 13 December and software challenges on 14 December."}</p>
+          <p>{dataError ? "The organisers may need to apply the Supabase slot migrations." : problems.length ? "Try another search or clear the domain filter." : "The organisers will publish the challenge briefs when they are ready."}</p>
           {problems.length ? <Button variant="secondary" size="sm" onClick={() => { setQuery(""); setActiveDomain("all"); }}>Clear filters</Button> : null}
         </Card>
       )}

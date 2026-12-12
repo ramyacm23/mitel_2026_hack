@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { problemStatements } from "@/lib/mock-data";
-import { canPublishCategory, type ProblemCategory } from "@/lib/problem-schedule";
+import type { ProblemCategory } from "@/types";
 
 type ActionResult = { ok: boolean; message: string };
 
@@ -30,8 +30,8 @@ function isValidMark(value: number | null) {
   return value === null || (Number.isFinite(value) && value >= 0 && value <= 100);
 }
 
-export async function saveMarks(userId: string, round1: number | null, round2: number | null): Promise<ActionResult> {
-  if (!isValidMark(round1) || !isValidMark(round2)) {
+export async function saveMarks(userId: string, round1: number | null, round2: number | null, round3: number | null): Promise<ActionResult> {
+  if (!isValidMark(round1) || !isValidMark(round2) || !isValidMark(round3)) {
     return { ok: false, message: "Marks must be between 0 and 100." };
   }
 
@@ -49,7 +49,7 @@ export async function saveMarks(userId: string, round1: number | null, round2: n
   }
 
   const { error } = await supabase.from("marks").upsert(
-    { user_id: userId, round1, round2, updated_at: new Date().toISOString() },
+    { user_id: userId, round1, round2, round3, updated_at: new Date().toISOString() },
     { onConflict: "user_id" }
   );
 
@@ -68,25 +68,44 @@ export async function publishAllMarks(): Promise<ActionResult> {
   revalidatePath("/admin");
   return { ok: true, message: "All marks published." };
 }
-export async function publishProblemCategory(category: ProblemCategory): Promise<ActionResult> {
-  if (category !== "hardware" && category !== "software") {
-    return { ok: false, message: "Choose a valid problem statement category." };
+export async function setProblemCategoryControls(category: ProblemCategory, enabled: boolean): Promise<ActionResult> {
+  if ((category !== "hardware" && category !== "software") || typeof enabled !== "boolean") {
+    return { ok: false, message: "Choose valid problem statement controls." };
+  }
+  const supabase = await getAdminClient();
+  if (!supabase) return { ok: false, message: "Only signed-in admins can change problem statement controls." };
+
+  const { data, error } = await supabase
+    .from("problem_category_controls")
+    .update({ enabled, updated_at: new Date().toISOString() })
+    .eq("category", category)
+    .select("category")
+    .maybeSingle();
+  if (error || !data) return { ok: false, message: error?.message ?? "Problem statement controls could not be updated." };
+
+  revalidatePath("/admin");
+  return { ok: true, message: `${category === "hardware" ? "Hardware" : "Software"} publish controls ${enabled ? "enabled" : "locked"}.` };
+}
+
+export async function setProblemCategoryPublished(category: ProblemCategory, published: boolean): Promise<ActionResult> {
+  if ((category !== "hardware" && category !== "software") || typeof published !== "boolean") {
+    return { ok: false, message: "Choose a valid problem statement category and status." };
   }
 
   const supabase = await getAdminClient();
   if (!supabase) return { ok: false, message: "Only signed-in admins can publish problem statements." };
 
-  if (!canPublishCategory(category)) {
-    return {
-      ok: false,
-      message: category === "hardware"
-        ? "Hardware problem statements can be published from 13 December 2026, 12:00 AM IST."
-        : "Software problem statements can be published from 14 December 2026, 12:00 AM IST.",
-    };
+  const { data: controls, error: controlsError } = await supabase
+    .from("problem_category_controls")
+    .select("enabled")
+    .eq("category", category)
+    .maybeSingle();
+  if (controlsError || !controls?.enabled) {
+    return { ok: false, message: "Enable this category's admin toggle before changing publication status." };
   }
 
   const categoryProblems = problemStatements.filter((problem) => problem.category === category);
-  if (!categoryProblems.length || categoryProblems.some((problem) => !problem.readyToPublish)) {
+  if (published && (!categoryProblems.length || categoryProblems.some((problem) => !problem.readyToPublish))) {
     return {
       ok: false,
       message: `Add and mark all ${categoryProblems.length || 5} ${category} problem statements ready in src/lib/mock-data.ts before publishing.`,
@@ -95,16 +114,15 @@ export async function publishProblemCategory(category: ProblemCategory): Promise
 
   const { error } = await supabase
     .from("problem_publications")
-    .update({ published_at: new Date().toISOString() })
-    .eq("category", category)
-    .is("published_at", null);
+    .update({ published_at: published ? new Date().toISOString() : null })
+    .eq("category", category);
 
   if (error) return { ok: false, message: error.message };
 
   revalidatePath("/admin");
   revalidatePath("/dashboard/problems");
   revalidatePath("/dashboard/problems/[id]", "page");
-  return { ok: true, message: `All ${category} problem statements are now published.` };
+  return { ok: true, message: `All ${category} problem statements are now ${published ? "published" : "unpublished"}.` };
 }
 
 export async function assignProblem(userId: string, problemId: string | null): Promise<ActionResult> {
