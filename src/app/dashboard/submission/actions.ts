@@ -1,5 +1,5 @@
 "use server";
-
+import { isSubmissionClosed } from "@/lib/deadline";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +25,10 @@ export async function submitPresentation(input: {
   const parsed = submissionInput.safeParse(input);
   if (!parsed.success) {
     return { ok: false, message: parsed.error.issues[0]?.message ?? "Check the form and try again." };
+  }
+
+  if (isSubmissionClosed()) {
+    return { ok: false, message: "Submissions are closed." };
   }
 
   const supabase = await createClient();

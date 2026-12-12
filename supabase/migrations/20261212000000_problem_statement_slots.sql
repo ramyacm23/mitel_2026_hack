@@ -1,4 +1,18 @@
 -- Problem statement publication and participant capacity tracking.
+-- Preserve the existing admin judging override alongside participant slot choices.
+alter table public.submissions
+  add column if not exists assigned_problem_id text;
+
+grant update (assigned_problem_id) on public.submissions to authenticated;
+
+drop policy if exists "Admins can update assigned problem overrides" on public.submissions;
+create policy "Admins can update assigned problem overrides"
+on public.submissions
+for update
+to authenticated
+using ((select private.is_admin()))
+with check ((select private.is_admin()));
+
 create table if not exists public.problem_publications (
   problem_id text primary key,
   domain_id text not null,

@@ -45,11 +45,11 @@ The participant sidebar has four primary sections: Home, About & Announcements, 
 - Each participant account can hold one problem choice. Per domain, hardware has 3 slots and both software briefs share 7 slots, for a domain cap of 10 and a total capacity of 50.
 - Supabase enforces these limits atomically through `choose_problem_statement`, including when multiple participants select at the same time.
 - The previous PPT evaluation prompts are no longer used in the participant flow. Announcements remain empty until organisers add them.
-- The presentation submission deadline is shown as “To be announced.”
+- The existing presentation submission deadline is 10 December 2026 at midnight IST; server actions reject submissions after it.
 
 ## Supabase setup
 
-Apply `supabase/migrations/20261212000000_problem_statement_slots.sql` after the existing admin policies. It creates publication and assignment tables, seeds the 15 stable problem IDs, applies row-level security, and adds the atomic choice and capacity functions. Keep the IDs in the migration aligned with the hardcoded prompts in `src/lib/mock-data.ts`.
+Apply `supabase/migrations/20261212000000_problem_statement_slots.sql` after the existing admin policies. It creates publication and assignment tables, seeds the 15 stable problem IDs, applies row-level security, and adds the atomic choice and capacity functions. It also enables the existing admin judging override on submissions. Keep the IDs in the migration aligned with the hardcoded prompts in `src/lib/mock-data.ts`.
 
 ## Project structure
 

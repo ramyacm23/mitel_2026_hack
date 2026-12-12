@@ -30,6 +30,7 @@ export default async function AdminPage() {
     user_id: string;
     project_title: string | null;
     problem_id: string | null;
+    assigned_problem_id: string | null;
     presentation_url: string | null;
   }[] = [];
   let marks: { user_id: string; round1: number | null; round2: number | null; published: boolean }[] = [];
@@ -40,7 +41,7 @@ export default async function AdminPage() {
     const [submissionResult, marksResult] = await Promise.all([
       supabase
         .from("submissions")
-        .select("user_id, project_title, problem_id, presentation_url")
+        .select("user_id, project_title, problem_id, assigned_problem_id, presentation_url")
         .in("user_id", participantIds),
       supabase
         .from("marks")

@@ -68,7 +68,6 @@ export async function publishAllMarks(): Promise<ActionResult> {
   revalidatePath("/admin");
   return { ok: true, message: "All marks published." };
 }
-
 export async function publishProblemCategory(category: ProblemCategory): Promise<ActionResult> {
   if (category !== "hardware" && category !== "software") {
     return { ok: false, message: "Choose a valid problem statement category." };
@@ -106,4 +105,40 @@ export async function publishProblemCategory(category: ProblemCategory): Promise
   revalidatePath("/dashboard/problems");
   revalidatePath("/dashboard/problems/[id]", "page");
   return { ok: true, message: `All ${category} problem statements are now published.` };
+}
+
+export async function assignProblem(userId: string, problemId: string | null): Promise<ActionResult> {
+  const supabase = await getAdminClient();
+  if (!supabase) return { ok: false, message: "Only signed-in admins can reassign a problem." };
+
+  const { data: participant, error: participantError } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .maybeSingle();
+  if (participantError || participant?.role !== "student") {
+    return { ok: false, message: "The selected participant could not be found." };
+  }
+
+  if (problemId !== null && !problemStatements.some((problem) => problem.id === problemId)) {
+    return { ok: false, message: "Choose one of the hardcoded problem statements." };
+  }
+
+  const { data: submission, error: submissionError } = await supabase
+    .from("submissions")
+    .select("user_id")
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (submissionError || !submission) {
+    return { ok: false, message: "This participant has no submission to reassign." };
+  }
+
+  const { error } = await supabase
+    .from("submissions")
+    .update({ assigned_problem_id: problemId })
+    .eq("user_id", userId);
+
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/admin");
+  return { ok: true, message: problemId ? "Problem reassigned." : "Reverted to participant's choice." };
 }
